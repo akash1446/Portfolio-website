@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<div class="cx-head">
+					<p class="cx-mute">Skills are grouped by category on your
+						public portfolio. Level (1 to 5) is shown here for your own
+						tracking.</p>
+					<button class="cx-btn" id="addBtn" type="button">+ Add
+						skill</button>
+				</div>
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<section class="cx-card">
+					<div class="cx-tbl">
+						<table>
+							<thead id="thead"></thead>
+							<tbody id="rows">
+								<tr>
+									<td class="cx-mute">Loading...</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

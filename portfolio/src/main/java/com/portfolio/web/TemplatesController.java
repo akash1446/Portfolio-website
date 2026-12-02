@@ -1,0 +1,30 @@
+package com.portfolio.web;
+import com.portfolio.model.*;
+import com.portfolio.repo.PortfolioRepo;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller @RequestMapping("/templates")
+public class TemplatesController {
+  static final List<String[]> LIST = List.of(
+    new String[]{"modern", "Modern Developer", "Monospace type, deep navy, sky-blue accents."},
+    new String[]{"minimal", "Minimal", "White space, black text, no decoration."},
+    new String[]{"macos", "Apple macOS", "Frosted glass window with traffic-light controls."},
+    new String[]{"glass", "Dark Glassmorphism", "Purple gradient with strong glass blur."},
+    new String[]{"creative", "Creative Designer", "Warm colours, serif headings, rounded cards."},
+    new String[]{"corporate", "Corporate Professional", "Clean blue and grey, square corners."},
+    new String[]{"futuristic", "Futuristic Developer", "Dark purple and blue, particles, typing intro, stats, timeline and live GitHub repositories."});
+  private final PortfolioRepo portfolios;
+  public TemplatesController(PortfolioRepo p) { portfolios = p; }
+  private Portfolio mine(User me) { return portfolios.findByOwnerId(me.id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)); }
+  @GetMapping String page(@AuthenticationPrincipal User me, Model m) { m.addAttribute("list", LIST); m.addAttribute("current", mine(me).template); return "templates"; }
+  @PostMapping("/select") String select(@AuthenticationPrincipal User me, @RequestParam String template, RedirectAttributes ra) {
+    if (LIST.stream().noneMatch(t -> t[0].equals(template))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    Portfolio p = mine(me); p.template = template; portfolios.save(p); ra.addFlashAttribute("msg", "Template changed."); return "redirect:/templates";
+  }
+}

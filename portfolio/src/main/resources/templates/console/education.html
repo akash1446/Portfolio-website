@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<div class="cx-head">
+					<p class="cx-mute">Your education appears on the public
+						portfolio as a timeline, newest first. Certificates are private:
+						only you can open them.</p>
+					<button class="cx-btn" id="addBtn" type="button">+ Add
+						education</button>
+				</div>
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<section class="cx-card">
+					<div class="cx-tbl">
+						<table>
+							<thead id="thead"></thead>
+							<tbody id="rows">
+								<tr>
+									<td class="cx-mute">Loading...</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

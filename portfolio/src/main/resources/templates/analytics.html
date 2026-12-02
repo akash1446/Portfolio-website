@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Portfolio Analytics')}"></head>
+<body>
+	<main class="window wide" id="an">
+		<div th:replace="~{fragments :: bar('Portfolio Analytics')}"></div>
+		<div class="pad">
+			<div class="row" style="justify-content: space-between">
+				<div>
+					<h2>Portfolio Analytics</h2>
+					<p class="mute">
+						Private to you. Your own visits are not counted. Visitors are
+						anonymous: no IP addresses are stored. <span id="range"></span>
+					</p>
+				</div>
+				<div class="row">
+					<a class="btn ghost sm" th:href="@{/dashboard/messages}">Messages</a><a
+						class="btn ghost sm" th:href="@{/dashboard}">Dashboard</a>
+				</div>
+			</div>
+			<div class="pills" role="group" aria-label="Date range">
+				<button type="button" data-preset="today" aria-pressed="false">Today</button>
+				<button type="button" data-preset="7d" aria-pressed="true">Last
+					7 days</button>
+				<button type="button" data-preset="30d" aria-pressed="false">Last
+					30 days</button>
+				<button type="button" data-preset="90d" aria-pressed="false">Last
+					90 days</button>
+				<button type="button" data-preset="custom" aria-pressed="false">Custom
+					range</button>
+			</div>
+			<div class="row" id="customBox" hidden
+				style="align-items: flex-end; margin-bottom: 12px">
+				<div>
+					<label for="from">From</label><input type="date" id="from">
+				</div>
+				<div>
+					<label for="to">To</label><input type="date" id="to">
+				</div>
+				<button class="btn sm" type="button" id="apply">Apply</button>
+			</div>
+
+			<p class="mute" data-state="loading">Loading analytics...</p>
+			<p class="flash err" data-state="error" hidden role="alert"></p>
+			<div class="card" data-state="empty" hidden>
+				<h3>No activity in this period</h3>
+				<p class="mute">
+					Visits appear here once your portfolio is <b>published</b> and
+					visitors open it. Visitors who decline the analytics notice are not
+					counted.
+				</p>
+			</div>
+
+			<div data-state="data" hidden>
+				<div class="stats" style="grid-template-columns: repeat(3, 1fr)">
+					<div class="card stat">
+						<b data-k="cards.visits">0</b><span class="mute">Total
+							visitors (visits)</span>
+					</div>
+					<div class="card stat">
+						<b data-k="cards.unique">0</b><span class="mute">Unique
+							visitors</span>
+					</div>
+					<div class="card stat">
+						<b data-k="cards.pageViews">0</b><span class="mute">Total
+							page views</span>
+					</div>
+					<div class="card stat">
+						<b data-k="cards.messages">0</b><span class="mute">Contact
+							messages</span>
+					</div>
+					<div class="card stat">
+						<b data-k="cards.emailClicks">0</b><span class="mute">Email
+							clicks</span>
+					</div>
+					<div class="card stat">
+						<b data-k="cards.resumeDownloads">0</b><span class="mute">Resume
+							downloads</span>
+					</div>
+				</div>
+				<p class="mute" style="margin-top: 6px">An email click only
+					means the link was clicked. It does not mean a message was sent,
+					delivered or read.</p>
+
+				<div class="grid2" style="margin-top: 16px">
+					<div class="card">
+						<h3>Visitors</h3>
+						<table>
+							<tbody>
+								<tr>
+									<td>Today</td>
+									<td data-k="extra.today"></td>
+								</tr>
+								<tr>
+									<td>Last 7 days</td>
+									<td data-k="extra.week"></td>
+								</tr>
+								<tr>
+									<td>Last 30 days</td>
+									<td data-k="extra.month"></td>
+								</tr>
+								<tr>
+									<td>Returning visitors</td>
+									<td data-k="extra.returning"></td>
+								</tr>
+								<tr>
+									<td>Average visit duration</td>
+									<td data-k="extra.avgDuration" data-f="dur"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="card">
+						<h3>Contact analytics</h3>
+						<table>
+							<tbody>
+								<tr>
+									<td>Form submissions (attempts)</td>
+									<td data-k="contact.submissions"></td>
+								</tr>
+								<tr>
+									<td>Messages received</td>
+									<td data-k="contact.success"></td>
+								</tr>
+								<tr>
+									<td>Failed or blocked</td>
+									<td data-k="contact.failed"></td>
+								</tr>
+								<tr>
+									<td>LinkedIn clicks</td>
+									<td data-k="contact.linkedin"></td>
+								</tr>
+								<tr>
+									<td>GitHub clicks</td>
+									<td data-k="contact.github"></td>
+								</tr>
+								<tr>
+									<td>Conversion (messages / visits)</td>
+									<td data-k="contact.conversionRate" data-f="pct"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="card" style="margin-top: 16px">
+					<h3>Daily visitors</h3>
+					<div id="ch-daily"></div>
+				</div>
+				<div class="grid2" style="margin-top: 16px">
+					<div class="card">
+						<h3>Weekly visitors</h3>
+						<div id="ch-weekly"></div>
+					</div>
+					<div class="card">
+						<h3>Monthly visitors</h3>
+						<div id="ch-monthly"></div>
+					</div>
+					<div class="card">
+						<h3>Contact form submissions</h3>
+						<div id="ch-contact"></div>
+					</div>
+					<div class="card">
+						<h3>Email and social link clicks</h3>
+						<div id="ch-clicks"></div>
+					</div>
+					<div class="card">
+						<h3>Engagement: time on page</h3>
+						<div id="ch-time"></div>
+					</div>
+					<div class="card">
+						<h3>Engagement: section views</h3>
+						<div id="ch-secviews"></div>
+					</div>
+				</div>
+				<div class="card" style="margin-top: 16px">
+					<h3>Most viewed sections</h3>
+					<table>
+						<thead>
+							<tr>
+								<th>Section</th>
+								<th>Views</th>
+							</tr>
+						</thead>
+						<tbody id="sectionRows"></tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</main>
+	<script th:src="@{/js/analytics.js}" defer></script>
+</body>
+</html>

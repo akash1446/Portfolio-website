@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Account settings')}"></head>
+<body>
+<main class="window"><div th:replace="~{fragments :: bar('Account settings')}"></div>
+  <div class="pad">
+    <p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p><p class="flash err" th:if="${error}" th:text="${error}" role="alert"></p>
+    <h2>Account settings</h2>
+    <p class="mute">Signed in as <b th:text="${me.email}"></b> <span class="badge" th:text="${me.role}"></span></p>
+    <form th:action="@{/dashboard/account}" method="post" class="card">
+      <label for="aname">Your name</label><input id="aname" name="name" th:value="${me.name}" required minlength="2" maxlength="60">
+      <p><button class="btn" type="submit">Save changes</button> <a class="btn ghost" th:href="@{/dashboard}">Back to dashboard</a></p>
+    </form>
+  </div>
+</main>
+</body></html>

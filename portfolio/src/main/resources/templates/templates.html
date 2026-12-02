@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Templates')}"></head>
+<body>
+	<main class="window wide">
+		<div th:replace="~{fragments :: bar('Templates')}"></div>
+		<div class="pad">
+			<p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p>
+			<h2>Choose a template</h2>
+			<p class="mute">
+				Your portfolio currently uses <b th:text="${current}"></b>.
+			</p>
+			<div class="tplgrid">
+				<div th:each="t : ${list}" th:class="'tpl t-' + ${t[0]}">
+					<h3 th:text="${t[1]}">Name</h3>
+					<p th:text="${t[2]}"></p>
+					<div class="mini">
+						<b>Your Name</b>
+						<p class="mute" style="margin: 0">Full-stack developer</p>
+					</div>
+					<form th:action="@{/templates/select}" method="post">
+						<input type="hidden" name="template" th:value="${t[0]}">
+						<button class="btn sm" type="submit"
+							th:disabled="${t[0] == current}"
+							th:text="${t[0] == current} ? 'In use' : 'Use this template'">Use</button>
+					</form>
+				</div>
+			</div>
+			<p style="margin-top: 18px">
+				<a class="btn ghost" th:href="@{/dashboard/preview}">Preview my
+					portfolio</a> <a class="btn ghost" th:href="@{/dashboard}">Back to
+					dashboard</a>
+			</p>
+		</div>
+	</main>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+	<main class="window wide">
+		<div th:replace="~{fragments :: bar('Dashboard')}"></div>
+		<div class="split">
+			<aside class="side">
+				<div class="chip">
+					<i th:text="${#strings.substring(me.name,0,1)}">A</i><span
+						th:text="${me.name}">Name</span>
+				</div>
+				<a href="#overview">Overview</a><a href="#ai">Claude summary</a><a
+					href="#profile">Profile</a><a href="#sections">Sections</a><a
+					th:href="@{/console}"><b>Admin console</b></a><a
+					th:href="@{/dashboard/analytics}">Analytics</a><a
+					th:href="@{/dashboard/messages}">Messages</a><a
+					th:href="@{/templates}">Templates</a><a th:href="@{/account}">Account</a>
+			</aside>
+			<div class="main">
+				<p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p>
+				<p class="flash err" th:if="${error}" th:text="${error}"
+					role="alert"></p>
+				<section id="overview" class="card">
+					<h2>
+						Welcome, <span th:text="${me.name}">there</span>
+					</h2>
+					<p class="mute">
+						Portfolio completion: <b th:text="${completion} + '%'">0%</b>
+					</p>
+					<div class="bar" role="progressbar" aria-valuemin="0"
+						aria-valuemax="100" th:attr="aria-valuenow=${completion}">
+						<i th:style="'width:' + ${completion} + '%'"></i>
+					</div>
+					<div class="stats" style="margin-top: 16px">
+						<div class="stat">
+							<b th:text="${p.views}">0</b><span class="mute">Views</span>
+						</div>
+						<div class="stat">
+							<b th:text="${#lists.size(sections)}">0</b><span class="mute">Sections</span>
+						</div>
+						<div class="stat">
+							<b th:text="${p.published} ? 'Live' : 'Draft'">Draft</b><span
+								class="mute">Status</span>
+						</div>
+					</div>
+					<div class="row" style="margin-top: 16px">
+						<a class="btn ghost" th:href="@{/dashboard/preview}">Preview</a> <a
+							class="btn ghost" th:if="${p.published}"
+							th:href="@{'/portfolio/' + ${p.slug}}" target="_blank">Open
+							public page</a>
+						<form th:action="@{/dashboard/publish}" method="post">
+							<button class="btn"
+								th:text="${p.published} ? 'Unpublish' : 'Publish'">Publish</button>
+						</form>
+					</div>
+				</section>
+
+				<section id="ai" class="card">
+					<h2>Write my summary with Claude</h2>
+					<p class="mute">Paste a few key points from your resume: your
+						role, strongest skills, and one or two achievements. Claude turns
+						them into one short paragraph and leaves out minor details.
+						Nothing is saved until you click Save profile. Your text is sent
+						to Claude to create the draft.</p>
+					<form th:action="@{/dashboard/ai/summary}" method="post">
+						<label for="points">Resume points</label>
+						<textarea id="points" name="points" required minlength="20"
+							maxlength="3000"
+							placeholder="3 years Java and Spring Boot at XYZ&#10;Built a payments API used by 20k users&#10;B.Tech CSE, 2022"
+							th:text="${points}"></textarea>
+						<p>
+							<button class="btn" type="submit">Create summary draft</button>
+						</p>
+					</form>
+				</section>
+
+				<section id="profile" class="card">
+					<h2>Profile and template</h2>
+					<form th:action="@{/dashboard/profile}" method="post">
+						<div class="grid2">
+							<div>
+								<label for="title">Display name</label><input id="title"
+									name="title" th:value="${p.title}" required maxlength="80">
+							</div>
+							<div>
+								<label for="slug">Portfolio address (/portfolio/...)</label><input
+									id="slug" name="slug" th:value="${p.slug}" required
+									pattern="[a-zA-Z0-9\- ]+" maxlength="60">
+							</div>
+						</div>
+						<label for="headline">Headline</label><input id="headline"
+							name="headline" th:value="${p.headline}" maxlength="120">
+						<label for="summary">Professional summary</label>
+						<textarea id="summary" name="summary" maxlength="4000"
+							th:text="${draftSummary} ?: ${p.summary}"></textarea>
+						<div class="grid2">
+							<div>
+								<label for="photoUrl">Profile photo link (https)</label><input
+									id="photoUrl" name="photoUrl" type="url"
+									th:value="${p.photoUrl}">
+							</div>
+							<div>
+								<label for="resumeUrl">Resume link (https)</label><input
+									id="resumeUrl" name="resumeUrl" type="url"
+									th:value="${p.resumeUrl}">
+							</div>
+						</div>
+						<div class="grid2">
+							<div>
+								<label for="contactEmail">Public contact email
+									(optional)</label><input id="contactEmail" name="contactEmail"
+									type="email" th:value="${p.contactEmail}">
+							</div>
+							<div>
+								<label for="linkedinUrl">LinkedIn link (https)</label><input
+									id="linkedinUrl" name="linkedinUrl" type="url"
+									th:value="${p.linkedinUrl}">
+							</div>
+						</div>
+						<label for="githubUrl">GitHub link (https)</label><input
+							id="githubUrl" name="githubUrl" type="url"
+							th:value="${p.githubUrl}"> <label for="template">Template</label>
+						<select id="template" name="template"><option
+								th:each="t : ${templates}" th:value="${t}"
+								th:text="${#strings.capitalize(t)}"
+								th:selected="${t == p.template}"></option></select>
+						<p>
+							<button class="btn" type="submit">Save profile</button>
+						</p>
+					</form>
+				</section>
+
+				<section id="sections" class="card">
+					<h2>Sections</h2>
+					<p class="mute" th:if="${#lists.isEmpty(sections)}">No sections
+						yet. Add skills, projects or experience below.</p>
+					<div th:each="s, it : ${sections}" class="card"
+						style="margin-bottom: 10px">
+						<details>
+							<summary>
+								<span th:text="${s.heading}">Heading</span> <span class="badge"
+									th:text="${s.type.label}">type</span>
+							</summary>
+							<form th:action="@{'/dashboard/sections/' + ${s.id}}"
+								method="post">
+								<label>Type</label><select name="type"><option
+										th:each="t : ${types}" th:value="${t}" th:text="${t.label}"
+										th:selected="${t == s.type}"></option></select> <label>Heading</label><input
+									name="heading" th:value="${s.heading}" required maxlength="120">
+								<label>Content (one item per line)</label>
+								<textarea name="body" maxlength="4000" th:text="${s.body}"></textarea>
+								<p>
+									<button class="btn sm" type="submit">Save section</button>
+								</p>
+							</form>
+						</details>
+						<div class="row" style="margin-top: 8px">
+							<form th:action="@{'/dashboard/sections/' + ${s.id} + '/move'}"
+								method="post">
+								<input type="hidden" name="dir" value="up">
+								<button class="btn ghost sm" th:disabled="${it.first}">Move
+									up</button>
+							</form>
+							<form th:action="@{'/dashboard/sections/' + ${s.id} + '/move'}"
+								method="post">
+								<input type="hidden" name="dir" value="down">
+								<button class="btn ghost sm" th:disabled="${it.last}">Move
+									down</button>
+							</form>
+							<form th:action="@{'/dashboard/sections/' + ${s.id} + '/delete'}"
+								method="post" onsubmit="return confirm('Delete this section?')">
+								<button class="btn danger sm">Delete</button>
+							</form>
+						</div>
+					</div>
+					<details open>
+						<summary>Add a section</summary>
+						<form th:action="@{/dashboard/sections}" method="post">
+							<label for="ntype">Type</label><select id="ntype" name="type"><option
+									th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option></select>
+							<label for="nh">Heading</label><input id="nh" name="heading"
+								required maxlength="120"> <label for="nb">Content
+								(one item per line)</label>
+							<textarea id="nb" name="body" maxlength="4000" required></textarea>
+							<p>
+								<button class="btn" type="submit">Add section</button>
+							</p>
+						</form>
+					</details>
+				</section>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

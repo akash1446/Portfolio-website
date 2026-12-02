@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Explore')}"></head>
+<body>
+	<main class="window wide">
+		<div th:replace="~{fragments :: bar('Explore portfolios')}"></div>
+		<div class="pad">
+			<h2>Explore portfolios</h2>
+			<p class="mute" th:if="${#lists.isEmpty(list)}">No portfolios are
+				published yet.</p>
+			<div class="plist">
+				<a class="card" th:each="p : ${list}"
+					th:href="@{'/portfolio/' + ${p.slug}}">
+					<h3 th:text="${p.title}">Name</h3>
+					<p class="mute" th:text="${p.headline}"></p>
+					<span class="badge" th:text="${p.views} + ' views'"></span>
+				</a>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

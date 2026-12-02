@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<section class="cx-stats" aria-label="Statistics">
+					<article class="cx-card stat a1">
+						<span>Total Profile Views</span><b data-k="cards.profileViews">&ndash;</b><small>Counted
+							visits (consenting visitors)</small>
+					</article>
+					<article class="cx-card stat a2">
+						<span>Resume Downloads</span><b data-k="cards.resumeDownloads">&ndash;</b><small>Clicks
+							on Download resume</small>
+					</article>
+					<article class="cx-card stat a3">
+						<span>Total Projects</span><b data-k="cards.projects">&ndash;</b><small>On
+							your portfolio</small>
+					</article>
+					<article class="cx-card stat a4">
+						<span>Total Skills</span><b data-k="cards.skills">&ndash;</b><small>Grouped
+							by category</small>
+					</article>
+					<article class="cx-card stat a5">
+						<span>Education Records</span><b data-k="cards.education">&ndash;</b><small>Shown
+							as a timeline</small>
+					</article>
+					<article class="cx-card stat a6">
+						<span>Contact Messages</span><b data-k="cards.messages">&ndash;</b><small><span
+							data-k="cards.unreadMessages">0</span> unread</small>
+					</article>
+				</section>
+				<section class="cx-card">
+					<h2>Quick actions</h2>
+					<div class="cx-actions left">
+						<a class="cx-btn" th:href="@{/console/projects(new=1)}">+ Add
+							project</a> <a class="cx-btn" th:href="@{/console/skills(new=1)}">+
+							Add skill</a> <a class="cx-btn"
+							th:href="@{/console/education(new=1)}">+ Add education</a> <a
+							class="cx-btn ghost" th:href="@{/console/resume}">Upload
+							resume</a> <a class="cx-btn ghost" th:href="@{/console/messages}">Open
+							inbox</a>
+					</div>
+				</section>
+				<section class="cx-card">
+					<div class="cx-head">
+						<h2>Monthly profile views</h2>
+						<span class="cx-mute">Last 12 months</span>
+					</div>
+					<div id="ch-monthly" class="cx-chart"
+						data-empty="No views recorded yet."></div>
+				</section>
+				<div class="cx-grid2">
+					<section class="cx-card">
+						<h2>Recent visitors</h2>
+						<div class="cx-tbl">
+							<table>
+								<thead>
+									<tr>
+										<th>Visitor</th>
+										<th>Last seen</th>
+										<th>Views</th>
+										<th>Type</th>
+									</tr>
+								</thead>
+								<tbody id="recentVisitors">
+									<tr>
+										<td colspan="4" class="cx-mute">Loading...</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="cx-mute small">Visitors are anonymous. No names or
+							IP addresses are stored.</p>
+					</section>
+					<section class="cx-card">
+						<h2>Recent messages</h2>
+						<ul class="cx-list" id="recentMessages">
+							<li class="cx-mute">Loading...</li>
+						</ul>
+					</section>
+				</div>
+				<section class="cx-card">
+					<h2>Latest profile activity</h2>
+					<ul class="cx-feed" id="activities">
+						<li class="cx-mute">Loading...</li>
+					</ul>
+				</section>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

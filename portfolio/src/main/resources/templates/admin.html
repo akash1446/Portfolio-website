@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+	<main class="window wide">
+		<div th:replace="~{fragments :: bar('Admin')}"></div>
+		<div class="pad">
+			<div class="stats">
+				<div class="card stat">
+					<b th:text="${totalUsers}">0</b>Registered users
+				</div>
+				<div class="card stat">
+					<b th:text="${published}">0</b>Published
+				</div>
+				<div class="card stat">
+					<b th:text="${unpublished}">0</b>Unpublished
+				</div>
+			</div>
+			<h2 style="margin-top: 24px">Users</h2>
+			<div style="overflow-x: auto">
+				<table>
+					<thead>
+						<tr>
+							<th>Name</th>
+							<th>Email</th>
+							<th>Role</th>
+							<th>Status</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="u : ${users}">
+							<td th:text="${u.name}"></td>
+							<td th:text="${u.email}"></td>
+							<td th:text="${u.role}"></td>
+							<td th:text="${u.enabled} ? 'Active' : 'Disabled'"></td>
+							<td><form th:if="${u.role.name() != 'ADMIN'}"
+									th:action="@{'/admin/users/' + ${u.id} + '/toggle'}"
+									method="post">
+									<button class="btn ghost sm"
+										th:text="${u.enabled} ? 'Disable' : 'Enable'"></button>
+								</form></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 style="margin-top: 28px" id="reports">
+				Reported portfolios <span class="badge"
+					th:text="${openReports} + ' open'"></span>
+			</h2>
+			<p class="mute" th:if="${#lists.isEmpty(reports)}">No reports
+				yet.</p>
+			<div style="overflow-x: auto" th:unless="${#lists.isEmpty(reports)}">
+				<table>
+					<thead>
+						<tr>
+							<th>Portfolio</th>
+							<th>Reason</th>
+							<th>Reported by</th>
+							<th>Status</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="r : ${reports}">
+							<td><a th:href="@{'/portfolio/' + ${r.portfolio.slug}}"
+								th:text="${r.portfolio.title}"></a> <span class="badge"
+								th:text="${r.portfolio.published} ? 'Live' : 'Hidden'"></span></td>
+							<td th:text="${r.reason}"></td>
+							<td th:text="${r.reporter.name}"></td>
+							<td th:text="${r.status}"></td>
+							<td><div class="row" th:if="${r.status.name() == 'OPEN'}">
+									<form th:action="@{'/admin/reports/' + ${r.id} + '/unpublish'}"
+										method="post">
+										<button class="btn danger sm">Unpublish</button>
+									</form>
+									<form th:action="@{'/admin/reports/' + ${r.id} + '/dismiss'}"
+										method="post">
+										<button class="btn ghost sm">Dismiss</button>
+									</form>
+								</div></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

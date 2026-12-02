@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<div class="cx-filter">
+					<div class="cx-pills" role="group" aria-label="Date range">
+						<button type="button" data-preset="today" aria-pressed="false">Today</button>
+						<button type="button" data-preset="7d" aria-pressed="true">7
+							days</button>
+						<button type="button" data-preset="30d" aria-pressed="false">30
+							days</button>
+						<button type="button" data-preset="90d" aria-pressed="false">90
+							days</button>
+						<button type="button" data-preset="custom" aria-pressed="false">Custom</button>
+					</div>
+					<div class="cx-custom" id="customBox" hidden>
+						<label>From<input type="date" id="from"></label><label>To<input
+							type="date" id="to"></label>
+						<button class="cx-btn sm" type="button" id="apply">Apply</button>
+					</div>
+					<span class="cx-mute" id="rangeLbl"></span>
+				</div>
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<section class="cx-stats">
+					<article class="cx-card stat a1">
+						<span>Total visitors (visits)</span><b data-k="cards.visits">&ndash;</b><small>In
+							the selected range</small>
+					</article>
+					<article class="cx-card stat a2">
+						<span>Unique visitors</span><b data-k="cards.unique">&ndash;</b><small>Anonymous
+							browsers</small>
+					</article>
+					<article class="cx-card stat a3">
+						<span>Page views</span><b data-k="cards.pageViews">&ndash;</b><small>In
+							the selected range</small>
+					</article>
+					<article class="cx-card stat a4">
+						<span>Resume downloads</span><b data-k="cards.resumeDownloads">&ndash;</b><small>In
+							the selected range</small>
+					</article>
+					<article class="cx-card stat a5">
+						<span>Returning visitors</span><b data-k="extra.returning">&ndash;</b><small>Seen
+							before or in 2+ sessions</small>
+					</article>
+					<article class="cx-card stat a6">
+						<span>Avg. time on page</span><b data-k="extra.avgDuration"
+							data-f="dur">&ndash;</b><small>Where measured</small>
+					</article>
+				</section>
+				<section class="cx-card">
+					<div class="cx-head">
+						<h2>Daily profile views</h2>
+						<div class="cx-seg" data-for="ch-daily">
+							<button type="button" data-t="line" aria-pressed="true">Line</button>
+							<button type="button" data-t="bar" aria-pressed="false">Bar</button>
+						</div>
+					</div>
+					<div id="ch-daily" class="cx-chart"
+						data-empty="No views in this range."></div>
+				</section>
+				<div class="cx-grid2">
+					<section class="cx-card">
+						<div class="cx-head">
+							<h2>Weekly profile views</h2>
+							<div class="cx-seg" data-for="ch-weekly">
+								<button type="button" data-t="line" aria-pressed="false">Line</button>
+								<button type="button" data-t="bar" aria-pressed="true">Bar</button>
+							</div>
+						</div>
+						<div id="ch-weekly" class="cx-chart"
+							data-empty="No views in this range."></div>
+					</section>
+					<section class="cx-card">
+						<div class="cx-head">
+							<h2>Monthly profile views</h2>
+							<div class="cx-seg" data-for="ch-monthly">
+								<button type="button" data-t="line" aria-pressed="false">Line</button>
+								<button type="button" data-t="bar" aria-pressed="true">Bar</button>
+							</div>
+						</div>
+						<div id="ch-monthly" class="cx-chart" data-empty="No views yet."></div>
+						<p class="cx-mute small">Last 12 months, independent of the
+							range above.</p>
+					</section>
+					<section class="cx-card">
+						<div class="cx-head">
+							<h2>Yearly profile views</h2>
+							<div class="cx-seg" data-for="ch-yearly">
+								<button type="button" data-t="line" aria-pressed="false">Line</button>
+								<button type="button" data-t="bar" aria-pressed="true">Bar</button>
+							</div>
+						</div>
+						<div id="ch-yearly" class="cx-chart" data-empty="No views yet."></div>
+					</section>
+					<section class="cx-card">
+						<div class="cx-head">
+							<h2>Visitor trend</h2>
+						</div>
+						<div id="ch-trend" class="cx-chart"
+							data-empty="No visitors in this range."></div>
+						<p class="cx-mute small">Unique visitors per day.</p>
+					</section>
+				</div>
+				<section class="cx-card">
+					<h2>Engagement</h2>
+					<div class="cx-grid2">
+						<div>
+							<h3>Clicks</h3>
+							<div id="ch-clicks" class="cx-chart sm"></div>
+						</div>
+						<div>
+							<h3>Most viewed sections</h3>
+							<div class="cx-tbl">
+								<table>
+									<thead>
+										<tr>
+											<th>Section</th>
+											<th>Views</th>
+										</tr>
+									</thead>
+									<tbody id="sectionRows"></tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</section>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

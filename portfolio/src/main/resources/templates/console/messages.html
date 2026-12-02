@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<div class="cx-head">
+					<p class="cx-mute">Messages sent through the contact form on
+						your public portfolio.</p>
+					<span class="cx-pill" id="unreadPill">0 unread</span>
+				</div>
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<div id="msgList" class="cx-msgs">
+					<p class="cx-mute">Loading...</p>
+				</div>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

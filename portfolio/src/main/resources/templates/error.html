@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Not found')}"></head>
+<body>
+	<main class="window narrow">
+		<div th:replace="~{fragments :: bar('Not found')}"></div>
+		<div class="pad">
+			<h2>We can't find that page</h2>
+			<p class="mute">It may not exist, or the portfolio isn't
+				published.</p>
+			<a class="btn" th:href="@{/}">Back home</a>
+		</div>
+	</main>
+</body>
+</html>

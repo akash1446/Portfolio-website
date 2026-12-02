@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Messages')}"></head>
+<body>
+	<main class="window wide">
+		<div th:replace="~{fragments :: bar('Messages')}"></div>
+		<div class="pad">
+			<div class="row" style="justify-content: space-between">
+				<h2>
+					Messages <span class="badge" th:text="${unread} + ' unread'">0
+						unread</span>
+				</h2>
+				<div class="row">
+					<a class="btn ghost sm" th:href="@{/dashboard/analytics}">Analytics</a><a
+						class="btn ghost sm" th:href="@{/dashboard}">Dashboard</a>
+				</div>
+			</div>
+			<p class="mute" th:if="${#lists.isEmpty(rows)}">No messages yet.
+				They appear here when visitors use the contact form on your public
+				portfolio.</p>
+			<div class="card" th:each="m : ${rows}" style="margin-bottom: 12px">
+				<div class="row" style="justify-content: space-between">
+					<div>
+						<b th:text="${m.name}">Name</b> <span class="mute"
+							th:text="${m.email}">email</span>
+					</div>
+					<div class="row">
+						<span class="badge" th:text="${m.status}">UNREAD</span><span
+							class="mute" th:text="${m.sentAt}">date</span>
+					</div>
+				</div>
+				<p style="white-space: pre-line; margin: 12px 0"
+					th:text="${m.message}">Message</p>
+				<div class="row">
+					<a class="btn sm" th:href="${m.replyHref}">Reply by email</a>
+					<form th:action="@{'/dashboard/messages/' + ${m.id} + '/status'}"
+						method="post">
+						<input type="hidden" name="status"
+							th:value="${m.status == 'READ'} ? 'UNREAD' : 'READ'">
+						<button class="btn ghost sm" type="submit"
+							th:text="${m.status == 'READ'} ? 'Mark as unread' : 'Mark as read'">Mark
+							as read</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

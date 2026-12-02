@@ -1,0 +1,7 @@
+target/
+.settings/
+.classpath
+.project
+.env
+client_secret*.json
+local.properties

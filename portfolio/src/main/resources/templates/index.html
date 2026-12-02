@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Your portfolio, published')}"></head>
+<body>
+	<main class="window wide">
+		<div th:replace="~{fragments :: bar('Portfolio')}"></div>
+		<div class="hero">
+			<span class="eyebrow">Portfolio builder</span>
+			<h1>
+				Your work, <em>at an address</em> you can share.
+			</h1>
+			<p class="lead">
+				Add your skills, projects and experience, pick a template, and
+				publish at <b>/portfolio/your-name</b>.
+			</p>
+			<div class="row" style="margin-top: 22px">
+				<a class="btn gbtn" th:href="@{/googlelogin}"><svg
+						th:replace="~{fragments :: gicon}"></svg> Continue with Google</a><a
+					class="btn ghost" th:href="@{/explore}">Explore portfolios</a>
+			</div>
+		</div>
+		<div class="features">
+			<div class="feature">
+				<h3>Six templates</h3>
+				<p>From minimal to glass. Switch any time without retyping.</p>
+			</div>
+			<div class="feature">
+				<h3>Yours alone</h3>
+				<p>Private dashboard. Only you can edit your portfolio.</p>
+			</div>
+			<div class="feature">
+				<h3>Publish on demand</h3>
+				<p>Draft in private, then go live or hide it again.</p>
+			</div>
+		</div>
+		<div class="steps">
+			<div>
+				<b>Sign in</b><span>Continue with your Google account.</span>
+			</div>
+			<div>
+				<b>Build</b><span>Fill in your profile and sections.</span>
+			</div>
+			<div>
+				<b>Publish</b><span>Share your link with anyone.</span>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

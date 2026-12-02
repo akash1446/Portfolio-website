@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<form id="settingsForm" class="cx-card cx-form" novalidate>
+					<h2>Profile and publishing</h2>
+					<div class="cx-cols">
+						<label>Account name<input name="accountName" required
+							maxlength="80"></label> <label>Display name on portfolio<input
+							name="title" required maxlength="80"></label> <label>Portfolio
+							address (/portfolio/...)<input name="slug" required
+							maxlength="60" pattern="[a-zA-Z0-9\- ]+">
+						</label> <label>Headline<input name="headline" maxlength="120"></label>
+					</div>
+					<label>Professional summary<textarea name="summary"
+							rows="5" maxlength="4000"></textarea></label>
+					<div class="cx-cols">
+						<label>Profile photo link (https)<input name="photoUrl"
+							type="url" maxlength="255"></label> <label>External
+							resume link (https, optional)<input name="resumeUrl" type="url"
+							maxlength="255">
+						</label> <label>Public contact email<input name="contactEmail"
+							type="email" maxlength="120"></label> <label>LinkedIn
+							link (https)<input name="linkedinUrl" type="url" maxlength="255">
+						</label> <label>GitHub link (https)<input name="githubUrl"
+							type="url" maxlength="255"></label> <label>Template<select
+							name="template"></select></label>
+					</div>
+					<label class="cx-check"><input type="checkbox"
+						name="published"> Publish my portfolio (visible to
+						everyone with the link)</label>
+					<p class="cx-mute small">
+						Signed in as <b id="sEmail">&ndash;</b> (<span id="sRole">&ndash;</span>).
+						Sign-in is handled by Google; there is no password to manage here.
+					</p>
+					<p class="cx-err" id="formErr" role="alert" hidden></p>
+					<div class="cx-actions left">
+						<button class="cx-btn" type="submit">Save settings</button>
+					</div>
+				</form>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

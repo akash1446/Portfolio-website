@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sign in')}"></head>
+<body>
+	<main class="window narrow">
+		<div th:replace="~{fragments :: bar('Sign in')}"></div>
+		<div class="pad">
+			<h2>Sign in</h2>
+			<p class="flash err" th:if="${param.google_error}" role="alert">Google
+				sign-in did not complete. Please try again.</p>
+			<p class="flash err" th:if="${param.google_disabled}" role="alert">This
+				account has been disabled.</p>
+			<p class="flash err" th:if="${param.google_unconfigured}"
+				role="alert">Google sign-in is not configured yet. Set
+				GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.</p>
+			<p class="mute">Use your Google account to sign in or to create
+				your portfolio. No password to remember.</p>
+			<p>
+				<a class="btn gbtn" th:href="@{/googlelogin}"> <svg
+						th:replace="~{fragments :: gicon}"></svg> Continue with Google
+				</a>
+			</p>
+			<p class="mute">New here? Signing in with Google creates your
+				account automatically.</p>
+		</div>
+	</main>
+</body>
+</html>

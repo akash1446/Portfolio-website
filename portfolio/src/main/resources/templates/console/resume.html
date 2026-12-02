@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{console/_layout :: head}"></head>
+<body class="cx" th:attr="data-page=${page}">
+	<div class="cx-app">
+		<aside th:replace="~{console/_layout :: sidebar}"></aside>
+		<div class="cx-main">
+			<header th:replace="~{console/_layout :: topbar}"></header>
+			<main class="cx-content" id="content">
+				<p class="cx-err" data-state="error" hidden role="alert"></p>
+				<div class="cx-grid2 wide-left">
+					<section class="cx-card">
+						<h2>Current resume</h2>
+						<div id="resumeEmpty" class="cx-empty" hidden>
+							<b>No resume uploaded yet</b>
+							<p class="cx-mute">Upload a PDF (up to 5 MB). Visitors then
+								get a Download resume button on your portfolio.</p>
+						</div>
+						<dl class="cx-dl" id="resumeInfo" hidden>
+							<div>
+								<dt>File</dt>
+								<dd id="rName">&ndash;</dd>
+							</div>
+							<div>
+								<dt>Version</dt>
+								<dd id="rVersion">&ndash;</dd>
+							</div>
+							<div>
+								<dt>Uploaded</dt>
+								<dd id="rDate">&ndash;</dd>
+							</div>
+							<div>
+								<dt>Size</dt>
+								<dd id="rSize">&ndash;</dd>
+							</div>
+							<div>
+								<dt>Public link</dt>
+								<dd>
+									<a id="rLink" href="#" target="_blank" rel="noopener">&ndash;</a>
+								</dd>
+							</div>
+						</dl>
+						<div class="cx-drop" id="drop" tabindex="0" role="button"
+							aria-label="Choose a PDF to upload">
+							<b id="dropTitle">Upload resume</b><span class="cx-mute">Drop
+								a PDF here or click to choose. Uploading again replaces the
+								current resume.</span>
+						</div>
+						<input type="file" id="file" accept="application/pdf,.pdf" hidden>
+						<div class="cx-actions left">
+							<a class="cx-btn ghost" id="dl" href="#" hidden>Download</a>
+							<button class="cx-btn danger" id="del" type="button" hidden>Delete
+								resume</button>
+						</div>
+						<p class="cx-mute small">Uploaded resumes replace the external
+							"Resume link" from Settings on the public page. If you delete the
+							uploaded file, the external link (if you set one) is used again.</p>
+					</section>
+					<section class="cx-card">
+						<h2>Preview</h2>
+						<div class="cx-preview" id="preview">
+							<p class="cx-mute">Nothing to preview.</p>
+						</div>
+					</section>
+				</div>
+			</main>
+		</div>
+	</div>
+	<div th:replace="~{console/_layout :: foot}"></div>
+</body>
+</html>

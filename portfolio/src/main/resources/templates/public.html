@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(${p.title})}"></head>
+<body th:class="'t-' + ${p.template}">
+	<div class="banner" th:if="${preview}">
+		Preview. <span
+			th:text="${p.published} ? 'Published.' : 'Not published yet. Only you can see this.'"></span>
+		<a style="color: inherit" th:href="@{/dashboard}">Back to
+			dashboard</a>
+	</div>
+	<main class="window pub">
+		<div th:replace="~{fragments :: bar(${p.title})}"></div>
+		<div class="pad">
+			<p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p>
+			<p class="flash err" th:if="${error}" th:text="${error}" role="alert"></p>
+			<div class="row" style="gap: 22px">
+				<img class="avatar" th:if="${p.photoUrl}" th:src="${p.photoUrl}"
+					alt="" referrerpolicy="no-referrer">
+				<div>
+					<h1 th:text="${p.title}">Name</h1>
+					<p class="mute" th:text="${p.headline}"></p>
+					<div class="row" style="margin-top: 6px">
+						<a class="btn sm" th:if="${content.resumeHref}"
+							th:href="${content.resumeHref}" rel="noopener noreferrer"
+							target="_blank" data-track="RESUME_DOWNLOAD">Download resume</a>
+						<a class="btn ghost sm" th:if="${p.contactEmail}"
+							th:href="'mailto:' + ${p.contactEmail}" data-track="EMAIL_CLICK">Email
+							me</a> <a class="btn ghost sm" th:if="${p.linkedinUrl}"
+							th:href="${p.linkedinUrl}" rel="noopener noreferrer"
+							target="_blank" data-track="LINKEDIN_CLICK">LinkedIn</a> <a
+							class="btn ghost sm" th:if="${p.githubUrl}"
+							th:href="${p.githubUrl}" rel="noopener noreferrer"
+							target="_blank" data-track="GITHUB_CLICK">GitHub</a>
+					</div>
+				</div>
+			</div>
+			<p class="body" th:if="${p.summary}" th:text="${p.summary}"
+				style="margin-top: 18px"></p>
+			<section th:each="s : ${sections}"
+				th:attr="data-section=${s.type.name()}">
+				<h2 th:text="${s.heading}">Heading</h2>
+				<p class="body" th:text="${s.body}"></p>
+			</section>
+			<section th:if="${content.hasExperience}" data-section="EXPERIENCE">
+				<h2>Experience</h2>
+				<ol class="edu-tl">
+					<li th:each="x : ${content.experience}"><span
+						class="edu-period" th:text="${x.period}">2024 &ndash;
+							Present</span><b th:text="${x.title}">Role</b><span
+						th:text="${x.company}">Company</span>
+					<p class="body" th:if="${x.description}" th:text="${x.description}"></p></li>
+				</ol>
+			</section>
+			<section th:if="${content.hasEducation}" data-section="EDUCATION">
+				<h2>Education</h2>
+				<ol class="edu-tl">
+					<li th:each="e : ${content.education}"><span
+						class="edu-period" th:text="${e.period}">2022 &ndash; 2025</span><b
+						th:text="${e.degree}">Degree</b><span th:text="${e.institution}">Institution</span><em
+						th:if="${e.grade}" th:text="${e.grade}">CGPA</em>
+					<p class="body" th:if="${e.description}" th:text="${e.description}"></p></li>
+				</ol>
+			</section>
+			<section th:if="${content.hasProjects}" data-section="PROJECTS">
+				<h2>Projects</h2>
+				<div class="edu-cards">
+					<article th:each="pr : ${content.projects}">
+						<b th:text="${pr.title}">Project</b>
+						<p class="body" th:if="${pr.description}"
+							th:text="${pr.description}"></p>
+						<p class="mute" th:if="${!pr.tech.isEmpty()}"
+							th:text="${#strings.listJoin(pr.tech, ', ')}">Java, Spring</p>
+						<p class="row">
+							<a th:if="${pr.liveUrl}" th:href="${pr.liveUrl}"
+								rel="noopener noreferrer" target="_blank">Live demo</a><a
+								th:if="${pr.repoUrl}" th:href="${pr.repoUrl}"
+								rel="noopener noreferrer" target="_blank">Source code</a>
+						</p>
+					</article>
+				</div>
+			</section>
+			<section th:if="${content.hasSkills}" data-section="SKILLS">
+				<h2>Skills</h2>
+				<div th:each="g : ${content.skills}">
+					<p class="mute" style="margin-bottom: 4px" th:text="${g.category}">Category</p>
+					<p class="body" th:text="${#strings.listJoin(g.names, ', ')}">Java,
+						SQL</p>
+				</div>
+			</section>
+			<p class="mute"
+				th:if="${#lists.isEmpty(sections) and #strings.isEmpty(p.summary) and !content.hasEducation and !content.hasProjects and !content.hasSkills and !content.hasExperience}">Nothing
+				here yet.</p>
+			<section id="contact" th:unless="${preview}"
+				data-section="CONTACT_FORM">
+				<h2>Get in touch</h2>
+				<p class="flash" th:if="${cmsg}" th:text="${cmsg}" role="status"></p>
+				<p class="flash err" th:if="${cerr}" th:text="${cerr}" role="alert"></p>
+				<form th:action="@{'/portfolio/' + ${p.slug} + '/contact'}"
+					method="post">
+					<div class="grid2">
+						<div>
+							<label for="cname">Name</label><input id="cname" name="name"
+								required minlength="2" maxlength="80" autocomplete="name">
+						</div>
+						<div>
+							<label for="cemail">Email</label><input id="cemail" name="email"
+								type="email" required maxlength="120" autocomplete="email">
+						</div>
+					</div>
+					<label for="cmessage">Message</label>
+					<textarea id="cmessage" name="message" required minlength="10"
+						maxlength="2000"></textarea>
+					<div style="position: absolute; left: -9999px" aria-hidden="true">
+						<label>Website<input name="website" tabindex="-1"
+							autocomplete="off"></label>
+					</div>
+					<input type="hidden" name="ts" th:value="${formTs}"><input
+						type="hidden" name="vid"><input type="hidden" name="sid">
+					<p>
+						<button class="btn" type="submit">Send message</button>
+					</p>
+				</form>
+			</section>
+			<section th:unless="${preview}">
+				<details>
+					<summary class="mute">Report this portfolio</summary>
+					<form sec:authorize="isAuthenticated()"
+						th:action="@{'/portfolio/' + ${p.slug} + '/report'}" method="post">
+						<label for="reason">What is wrong?</label>
+						<textarea id="reason" name="reason" required minlength="5"
+							maxlength="1000"></textarea>
+						<p>
+							<button class="btn ghost sm" type="submit">Send report</button>
+						</p>
+					</form>
+					<p sec:authorize="!isAuthenticated()" class="mute">
+						<a th:href="@{/login}">Sign in</a> to report this portfolio.
+					</p>
+				</details>
+			</section>
+		</div>
+	</main>
+	<div id="trk" th:unless="${preview}"
+		th:attr="data-slug=${p.slug},data-consent=${requireConsent}" hidden></div>
+	<script th:unless="${preview}" th:src="@{/js/track.js}" defer></script>
+</body>
+</html>

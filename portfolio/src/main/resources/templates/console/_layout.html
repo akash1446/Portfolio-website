@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" th:content="${_csrf.token}" content="">
+<meta name="csrf-header" th:content="${_csrf.headerName}"
+	content="X-XSRF-TOKEN">
+<meta name="color-scheme" content="dark">
+<title th:text="${title} + ' | Admin Console'">Admin Console</title>
+<link rel="stylesheet" th:href="@{/css/console.css}">
+<script>
+	try {
+		var t = localStorage.getItem("cx-theme");
+		if (t === "light" || t === "dark")
+			document.documentElement.setAttribute("data-theme", t)
+	} catch (e) {
+	}
+</script>
+</head>
+<body>
+	<aside class="cx-side" id="side" th:fragment="sidebar"
+		aria-label="Admin navigation">
+		<div class="cx-brand">
+			<span class="cx-logo" aria-hidden="true">AP</span>
+			<div>
+				<b>Portfolio Admin</b><small th:text="${me.name}">Owner</small>
+			</div>
+		</div>
+		<nav>
+			<a th:href="@{/console}"
+				th:classappend="${page == 'overview'} ? 'on'"><i>&#9632;</i>Dashboard
+				Overview</a> <a th:href="@{/console/analytics}"
+				th:classappend="${page == 'analytics'} ? 'on'"><i>&#9650;</i>Analytics</a>
+			<a th:href="@{/console/education}"
+				th:classappend="${page == 'education'} ? 'on'"><i>&#9672;</i>Education</a>
+			<a th:href="@{/console/resume}"
+				th:classappend="${page == 'resume'} ? 'on'"><i>&#9636;</i>Resume
+				Management</a> <a th:href="@{/console/profile-views}"
+				th:classappend="${page == 'profile-views'} ? 'on'"><i>&#9673;</i>Profile
+				Views</a> <a th:href="@{/console/projects}"
+				th:classappend="${page == 'projects'} ? 'on'"><i>&#9670;</i>Projects
+				Management</a> <a th:href="@{/console/skills}"
+				th:classappend="${page == 'skills'} ? 'on'"><i>&#9733;</i>Skills
+				Management</a> <a th:href="@{/console/experience}"
+				th:classappend="${page == 'experience'} ? 'on'"><i>&#9632;</i>Experience
+				Management</a> <a th:href="@{/console/messages}"
+				th:classappend="${page == 'messages'} ? 'on'"><i>&#9993;</i>Messages
+				/ Contact Requests<span class="cx-dot" id="navUnread" hidden></span></a>
+			<a th:href="@{/console/settings}"
+				th:classappend="${page == 'settings'} ? 'on'"><i>&#9881;</i>Settings</a>
+		</nav>
+		<div class="cx-side-foot">
+			<a class="cx-link" th:href="@{'/portfolio/' + ${p.slug}}"
+				target="_blank" rel="noopener">View public portfolio &#8599;</a> <a
+				class="cx-link" th:href="@{/dashboard}">Classic editor</a>
+			<form th:action="@{/logout}" method="post">
+				<button class="cx-logout" type="submit">
+					<i>&#9099;</i>Logout
+				</button>
+			</form>
+		</div>
+	</aside>
+	<header class="cx-top" th:fragment="topbar">
+		<button class="cx-burger" id="burger" type="button"
+			aria-label="Open menu" aria-controls="side" aria-expanded="false">&#9776;</button>
+		<h1 th:text="${title}">Page</h1>
+		<button class="cx-theme" id="themeBtn" type="button"
+			aria-label="Switch between dark and light theme"></button>
+		<span class="cx-pill" th:classappend="${p.published} ? 'ok' : 'warn'"
+			th:text="${p.published} ? 'Portfolio live' : 'Draft (not public)'">Draft</span>
+	</header>
+	<div th:fragment="foot">
+		<dialog id="dlg" class="cx-dialog">
+		<form id="dlgForm" novalidate>
+			<h2 id="dlgTitle">Edit</h2>
+			<div id="dlgBody"></div>
+			<p class="cx-err" id="dlgErr" role="alert" hidden></p>
+			<div class="cx-actions">
+				<button class="cx-btn ghost" type="button" id="dlgCancel">Cancel</button>
+				<button class="cx-btn" type="submit" id="dlgSave">Save</button>
+			</div>
+		</form>
+		</dialog>
+		<div class="cx-toasts" id="toasts" aria-live="polite"></div>
+		<script th:src="@{/js/console.js}" defer></script>
+	</div>
+</body>
+</html>

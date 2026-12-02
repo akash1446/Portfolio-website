@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(${p.title})}"></head>
+<body class="t-futuristic fx">
+	<canvas id="fxBg" aria-hidden="true"></canvas>
+	<div class="banner" th:if="${preview}">
+		Preview. <span
+			th:text="${p.published} ? 'Published.' : 'Not published yet. Only you can see this.'"></span>
+		<a style="color: inherit" th:href="@{/dashboard}">Back to
+			dashboard</a>
+	</div>
+	<header class="fx-nav">
+		<a class="fx-brand" href="#top" th:text="${p.title}">Name</a>
+		<nav aria-label="Sections">
+			<a href="#about" th:if="${v.hasAbout}">About</a><a href="#skills"
+				th:if="${v.hasSkills}">Skills</a><a href="#projects"
+				th:if="${v.hasProjects}">Projects</a> <a href="#experience"
+				th:if="${v.hasTimeline}">Experience</a><a href="#education"
+				th:if="${v.hasEducation}">Education</a><a href="#more"
+				th:if="${v.hasMore}"
+				th:text="${v.hasEducation} ? 'More' : 'Education'">Education</a><a
+				href="#github" th:if="${v.hasGithub}">GitHub</a><a href="#contact"
+				th:unless="${preview}">Contact</a>
+		</nav>
+	</header>
+	<main id="top">
+		<div class="fx-wrap">
+			<section class="fx-hero">
+				<div>
+					<span class="eyebrow">Portfolio</span>
+					<h1 th:text="${p.title}">Name</h1>
+					<p class="fx-typed">
+						<span id="typed" th:attr="data-words=${v.typed}"></span><i
+							class="caret"></i>
+					</p>
+					<p class="lead" th:if="${!#strings.isEmpty(p.summary)}"
+						th:text="${#strings.abbreviate(p.summary,200)}"></p>
+					<div class="row" style="margin-top: 20px">
+						<a class="btn" href="#contact" th:unless="${preview}">Hire me</a>
+						<a class="btn ghost" th:if="${content.resumeHref}"
+							th:href="${content.resumeHref}" rel="noopener noreferrer"
+							target="_blank" data-track="RESUME_DOWNLOAD">Download resume</a>
+						<a class="btn ghost" href="#projects" th:if="${v.hasProjects}">View
+							projects</a>
+					</div>
+					<div class="row" style="margin-top: 14px">
+						<a class="btn ghost sm" th:if="${p.githubUrl}"
+							th:href="${p.githubUrl}" rel="noopener noreferrer"
+							target="_blank" data-track="GITHUB_CLICK">GitHub</a> <a
+							class="btn ghost sm" th:if="${p.linkedinUrl}"
+							th:href="${p.linkedinUrl}" rel="noopener noreferrer"
+							target="_blank" data-track="LINKEDIN_CLICK">LinkedIn</a> <a
+							class="btn ghost sm" th:if="${p.contactEmail}"
+							th:href="'mailto:' + ${p.contactEmail}" data-track="EMAIL_CLICK">Email</a>
+					</div>
+				</div>
+				<div class="fx-photo">
+					<img th:if="${p.photoUrl}" th:src="${p.photoUrl}" alt=""
+						referrerpolicy="no-referrer"><span th:unless="${p.photoUrl}"
+						th:text="${v.initial}">A</span>
+				</div>
+			</section>
+
+			<section class="fx-stats" aria-label="Portfolio numbers">
+				<div class="fx-glass" th:if="${v.projectCount > 0}">
+					<b class="count" th:attr="data-to=${v.projectCount}">0</b><span>Projects</span>
+				</div>
+				<div class="fx-glass" th:if="${v.skillCount > 0}">
+					<b class="count" th:attr="data-to=${v.skillCount}">0</b><span>Skills</span>
+				</div>
+				<div class="fx-glass" th:if="${v.certCount > 0}">
+					<b class="count" th:attr="data-to=${v.certCount}">0</b><span>Certifications</span>
+				</div>
+				<div class="fx-glass">
+					<b class="count" th:attr="data-to=${p.views}">0</b><span>Profile
+						views</span>
+				</div>
+			</section>
+
+			<section id="about" class="fx-sec" th:if="${v.hasAbout}"
+				data-section="ABOUT">
+				<h2>About</h2>
+				<div class="fx-glass">
+					<p class="pre" th:if="${p.summary}" th:text="${p.summary}"></p>
+					<p class="pre mute" th:if="${!#strings.isEmpty(v.about)}"
+						th:text="${v.about}"></p>
+				</div>
+			</section>
+
+			<section id="skills" class="fx-sec" th:if="${v.hasSkills}"
+				data-section="SKILLS">
+				<h2>Skills</h2>
+				<div class="fx-grid">
+					<article class="fx-glass" th:each="g : ${v.skills}">
+						<h3 th:text="${g.title}">Group</h3>
+						<div class="chips">
+							<span class="chip" th:each="i : ${g.items}" th:text="${i}">item</span>
+						</div>
+					</article>
+				</div>
+			</section>
+
+			<section id="projects" class="fx-sec" th:if="${v.hasProjects}"
+				data-section="PROJECTS">
+				<h2>Projects</h2>
+				<div class="fx-grid">
+					<article class="fx-glass" th:each="pr : ${v.projects}">
+						<h3 th:text="${pr.title}">Project</h3>
+						<p class="mute" th:if="${!pr.points.isEmpty()}"
+							th:text="${pr.points.get(0)}"></p>
+						<details th:if="${pr.points.size() > 1}">
+							<summary>View details</summary>
+							<ul>
+								<li th:each="x : ${pr.points}" th:text="${x}"></li>
+							</ul>
+						</details>
+					</article>
+				</div>
+			</section>
+
+			<section id="experience" class="fx-sec" th:if="${v.hasTimeline}"
+				data-section="EXPERIENCE">
+				<h2>Experience</h2>
+				<div class="tline">
+					<article class="tline-item" th:each="e : ${v.timeline}">
+						<h3 th:text="${e.title}">Role</h3>
+						<ul th:if="${!e.points.isEmpty()}">
+							<li th:each="x : ${e.points}" th:text="${x}"></li>
+						</ul>
+					</article>
+				</div>
+			</section>
+
+			<section id="education" class="fx-sec" th:if="${v.hasEducation}"
+				data-section="EDUCATION">
+				<h2>Education</h2>
+				<div class="tline">
+					<article class="tline-item" th:each="e : ${v.education}">
+						<h3 th:text="${e.degree}">Degree</h3>
+						<ul>
+							<li th:text="${e.institution} + ' | ' + ${e.period}">Institution
+								| 2022 &ndash; 2025</li>
+							<li th:if="${e.grade}" th:text="${e.grade}">CGPA</li>
+							<li th:if="${e.description}" th:text="${e.description}">Notes</li>
+						</ul>
+					</article>
+				</div>
+			</section>
+
+			<section id="more" class="fx-sec" th:if="${v.hasMore}">
+				<h2>Education and more</h2>
+				<div class="fx-grid">
+					<article class="fx-glass" th:each="g : ${v.more}"
+						th:attr="data-section=${g.type}">
+						<h3 th:text="${g.title}">Group</h3>
+						<ul>
+							<li th:each="x : ${g.items}" th:text="${x}"></li>
+						</ul>
+					</article>
+				</div>
+			</section>
+
+			<section id="github" class="fx-sec" th:if="${v.hasGithub}"
+				th:attr="data-user=${v.githubUser}">
+				<h2>GitHub</h2>
+				<p class="mute" id="ghStatus">Loading public repositories...</p>
+				<div class="fx-stats" id="ghStats"></div>
+				<div class="fx-grid" id="ghRepos"></div>
+				<p style="margin-top: 14px">
+					<a class="btn ghost" th:href="${p.githubUrl}"
+						rel="noopener noreferrer" target="_blank"
+						data-track="GITHUB_CLICK">View GitHub profile</a>
+				</p>
+			</section>
+
+			<section id="contact" class="fx-sec" th:unless="${preview}"
+				data-section="CONTACT_FORM">
+				<h2>Contact</h2>
+				<div class="fx-two">
+					<div class="fx-glass">
+						<h3>Get in touch</h3>
+						<p th:if="${p.contactEmail}">
+							<a th:href="'mailto:' + ${p.contactEmail}"
+								th:text="${p.contactEmail}" data-track="EMAIL_CLICK">email</a>
+						</p>
+						<p th:if="${p.linkedinUrl}">
+							<a th:href="${p.linkedinUrl}" rel="noopener noreferrer"
+								target="_blank" data-track="LINKEDIN_CLICK">LinkedIn</a>
+						</p>
+						<p th:if="${p.githubUrl}">
+							<a th:href="${p.githubUrl}" rel="noopener noreferrer"
+								target="_blank" data-track="GITHUB_CLICK">GitHub</a>
+						</p>
+						<div th:each="g : ${v.contact}">
+							<p class="mute" th:each="x : ${g.items}" th:text="${x}"></p>
+						</div>
+					</div>
+					<div class="fx-glass">
+						<p class="flash" th:if="${cmsg}" th:text="${cmsg}" role="status"></p>
+						<p class="flash err" th:if="${cerr}" th:text="${cerr}"
+							role="alert"></p>
+						<form th:action="@{'/portfolio/' + ${p.slug} + '/contact'}"
+							method="post">
+							<div class="grid2">
+								<div>
+									<label for="cname">Name</label><input id="cname" name="name"
+										required minlength="2" maxlength="80" autocomplete="name">
+								</div>
+								<div>
+									<label for="cemail">Email</label><input id="cemail"
+										name="email" type="email" required maxlength="120"
+										autocomplete="email">
+								</div>
+							</div>
+							<label for="cmessage">Message</label>
+							<textarea id="cmessage" name="message" required minlength="10"
+								maxlength="2000"></textarea>
+							<div style="position: absolute; left: -9999px" aria-hidden="true">
+								<label>Website<input name="website" tabindex="-1"
+									autocomplete="off"></label>
+							</div>
+							<input type="hidden" name="ts" th:value="${formTs}"><input
+								type="hidden" name="vid"><input type="hidden" name="sid">
+							<p>
+								<button class="btn" type="submit">Send message</button>
+							</p>
+						</form>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+	<footer class="fx-foot">
+		<div class="fx-wrap row" style="justify-content: space-between">
+			<span class="mute"
+				th:text="'© ' + ${#dates.format(#dates.createNow(),'yyyy')} + ' ' + ${p.title}">&copy;
+				Name</span> <span class="row"><a href="#top">Back to top</a> <details
+					th:unless="${preview}">
+					<summary class="mute">Report</summary>
+					<form sec:authorize="isAuthenticated()"
+						th:action="@{'/portfolio/' + ${p.slug} + '/report'}" method="post">
+						<label for="reason">What is wrong?</label>
+						<textarea id="reason" name="reason" required minlength="5"
+							maxlength="1000"></textarea>
+						<p>
+							<button class="btn ghost sm" type="submit">Send report</button>
+						</p>
+					</form>
+					<p sec:authorize="!isAuthenticated()" class="mute">
+						<a th:href="@{/login}">Sign in</a> to report this portfolio.
+					</p>
+				</details></span>
+		</div>
+	</footer>
+	<div id="trk" th:unless="${preview}"
+		th:attr="data-slug=${p.slug},data-consent=${requireConsent}" hidden></div>
+	<script th:src="@{/js/futuristic.js}" defer></script>
+	<script th:unless="${preview}" th:src="@{/js/track.js}" defer></script>
+</body>
+</html>
