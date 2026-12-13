@@ -20,7 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 /** The admin console: login protection, CRUD, validation, ownership, resume upload and the public pages. */
-@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
+@SpringBootTest(properties = {"app.google.client-id=", "app.google.client-secret="}) @AutoConfigureMockMvc @ActiveProfiles("test")
 class AdminConsoleTest {
   @Autowired MockMvc mvc; @Autowired UserRepo users; @Autowired PortfolioRepo portfolios; @Autowired PortfolioService ps; @Autowired JwtService jwt; @Autowired PasswordEncoder enc;
   @Autowired EducationRepo education; @Autowired CertificateRepo certs; @Autowired ResumeRepo resumes; @Autowired ProjectRepo projects; @Autowired SkillRepo skills; @Autowired ExperienceRepo experience;
@@ -51,6 +51,12 @@ class AdminConsoleTest {
     mvc.perform(get("/api/admin/overview")).andExpect(status().isUnauthorized());
     mvc.perform(get("/console")).andExpect(status().is3xxRedirection());
     mvc.perform(get("/console/resume")).andExpect(status().is3xxRedirection());
+  }
+  @Test void staticAssetsCanBeCachedByBrowsers() throws Exception {
+    mvc.perform(get("/css/app.css")).andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", containsString("max-age=86400")))
+        .andExpect(header().string("Cache-Control", containsString("public")))
+        .andExpect(header().string("Cache-Control", containsString("must-revalidate")));
   }
   @Test void everyConsolePageRenders() throws Exception {
     for (String p : new String[]{"", "/analytics", "/education", "/resume", "/profile-views", "/projects", "/skills", "/experience", "/messages", "/settings"})
