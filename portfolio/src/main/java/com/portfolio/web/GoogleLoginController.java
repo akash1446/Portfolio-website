@@ -5,7 +5,6 @@ import com.portfolio.model.Role;
 import com.portfolio.model.User;
 import com.portfolio.repo.UserRepo;
 import com.portfolio.security.JwtService;
-import com.portfolio.service.PortfolioService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,7 +26,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -46,16 +44,17 @@ public class GoogleLoginController {
   private static final ObjectMapper JSON = new ObjectMapper();
   private static final String STATE = "g_state", NONCE = "g_nonce";
 
-  private final UserRepo users; private final PasswordEncoder enc; private final JwtService jwt; private final PortfolioService ps;
+  private final UserRepo users; private final JwtService jwt;
   @Value("${app.google.client-id:}") String clientId;
   @Value("${app.google.client-secret:}") String clientSecret;
   @Value("${app.google.auth-url:https://accounts.google.com/o/oauth2/v2/auth}") String authUrl;
   @Value("${app.google.token-url:https://oauth2.googleapis.com/token}") String tokenUrl;
+  @Value("${app.google.token-info-url:https://oauth2.googleapis.com/tokeninfo}") String tokenInfoUrl;
   @Value("${app.base-url:http://localhost:8080}") String baseUrl;
   @Value("${app.admin.email:}") String adminEmail;
   @Value("${app.cookie-secure:false}") boolean secure;
 
-  public GoogleLoginController(UserRepo u, PasswordEncoder e, JwtService j, PortfolioService ps) { users = u; enc = e; jwt = j; this.ps = ps; }
+  public GoogleLoginController(UserRepo u, JwtService j) { users = u; jwt = j; }
 
   /** Step 1: remember a random state + nonce in short-lived cookies, then send the user to Google. */
   @GetMapping("/googlelogin")
@@ -70,7 +69,7 @@ public class GoogleLoginController {
     res.sendRedirect(authUrl + "?" + form(q));
   }
 
-  /** Step 2: Google sends the user back here. Verify everything, then sign the user in. */
+  /** Step 2: Google sends the user back here. Verify the ID token and sign in an existing user. */
   @GetMapping("/googlelogin/callback")
   void callback(@RequestParam(required = false) String code, @RequestParam(required = false) String state,
                 @RequestParam(required = false) String error, HttpServletRequest req, HttpServletResponse res) throws IOException {
@@ -85,20 +84,23 @@ public class GoogleLoginController {
           && clientId.equals(c.path("aud").asText(""))
           && c.path("exp").asLong(0) > System.currentTimeMillis() / 1000
           && same(c.path("nonce").asText(""), cNonce)
-          && c.path("email_verified").asBoolean(false)
+          && isEmailVerified(c.path("email_verified"))
           && !sub.isBlank() && !email.isBlank();
       if (!ok) { log.warn("Google login rejected: token claims did not validate"); res.sendRedirect("/login?google_error"); return; }
 
       User u = users.findByGoogleSub(sub).or(() -> users.findByEmailIgnoreCase(email)).orElse(null);
       if (u == null) {
-        u = new User(); u.name = displayName(c, email); u.email = email; u.googleSub = sub;
-        u.passwordHash = enc.encode(random());                 // column is required; nobody knows this password
-        users.save(u); ps.createFor(u);
-      } else if (u.googleSub == null) { u.googleSub = sub; }
-      else if (!u.googleSub.equals(sub)) { log.warn("Google login rejected: email belongs to a different Google account"); res.sendRedirect("/login?google_error"); return; }
-      if (!adminEmail.isBlank() && email.equalsIgnoreCase(adminEmail) && u.role != Role.ADMIN) u.role = Role.ADMIN;   // verified email = configured admin
+        res.sendRedirect("/login?google_register_required"); return;
+      }
+      if (u.googleSub != null && !u.googleSub.equals(sub)) {
+        log.warn("Google login rejected: email belongs to a different Google account");
+        res.sendRedirect("/login?google_error"); return;
+      }
       if (!u.enabled) { res.sendRedirect("/login?google_disabled"); return; }
-      users.save(u);
+      if (!adminEmail.isBlank() && email.equalsIgnoreCase(adminEmail) && u.role != Role.ADMIN) {
+        u.role = Role.ADMIN;
+        users.save(u);
+      }
       res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("token", jwt.create(u)).httpOnly(true).secure(secure).sameSite("Lax").path("/").maxAge(Duration.ofSeconds(jwt.ttlSeconds())).build().toString());
       res.sendRedirect("/dashboard");
     } catch (Exception e) {
@@ -107,7 +109,7 @@ public class GoogleLoginController {
     }
   }
 
-  /** Swaps the one-time code for tokens (server to Google over HTTPS, using the client secret) and reads the ID token claims. */
+  /** Exchanges the one-time code and asks Google's tokeninfo endpoint to verify the ID token. */
   private JsonNode idTokenClaims(String code) throws Exception {
     Map<String, String> f = new LinkedHashMap<>();
     f.put("code", code); f.put("client_id", clientId); f.put("client_secret", clientSecret); f.put("redirect_uri", redirectUri()); f.put("grant_type", "authorization_code");
@@ -116,19 +118,16 @@ public class GoogleLoginController {
     HttpResponse<String> rs = HTTP.send(rq, HttpResponse.BodyHandlers.ofString());
     if (rs.statusCode() != 200) throw new IllegalStateException("token endpoint returned HTTP " + rs.statusCode());
     String idToken = JSON.readTree(rs.body()).path("id_token").asText("");
-    String[] parts = idToken.split("\\.");
-    if (parts.length != 3) throw new IllegalStateException("no id_token in response");
-    // The token came straight from Google over TLS in exchange for our secret, so it is trusted for identity; claims are still checked above.
-    return JSON.readTree(Base64.getUrlDecoder().decode(parts[1]));
+    if (idToken.isBlank()) throw new IllegalStateException("no id_token in response");
+    String verifyUrl = tokenInfoUrl + "?id_token=" + URLEncoder.encode(idToken, StandardCharsets.UTF_8);
+    HttpRequest verify = HttpRequest.newBuilder(URI.create(verifyUrl)).timeout(Duration.ofSeconds(10)).GET().build();
+    HttpResponse<String> verified = HTTP.send(verify, HttpResponse.BodyHandlers.ofString());
+    if (verified.statusCode() != 200) throw new IllegalStateException("Google ID token verification returned HTTP " + verified.statusCode());
+    return JSON.readTree(verified.body());
   }
 
   private String redirectUri() { return baseUrl.replaceAll("/+$", "") + "/googlelogin/callback"; }
-  private String displayName(JsonNode c, String email) {
-    String n = c.path("name").asText("").trim();
-    if (n.length() < 2) n = email.substring(0, email.indexOf('@'));
-    if (n.length() < 2) n = "User";
-    return n.length() > 60 ? n.substring(0, 60) : n;
-  }
+  private static boolean isEmailVerified(JsonNode value) { return value.asBoolean(false) || "true".equalsIgnoreCase(value.asText()); }
   private String tmpCookie(String name, String v, long age) {
     return ResponseCookie.from(name, v).httpOnly(true).secure(secure).sameSite("Lax").path("/googlelogin").maxAge(Duration.ofSeconds(age)).build().toString();
   }

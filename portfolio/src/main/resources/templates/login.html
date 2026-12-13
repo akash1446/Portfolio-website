@@ -10,18 +10,20 @@
 				sign-in did not complete. Please try again.</p>
 			<p class="flash err" th:if="${param.google_disabled}" role="alert">This
 				account has been disabled.</p>
+			<p class="flash err" th:if="${param.google_register_required}"
+				role="alert">No account found. Please register first.</p>
 			<p class="flash err" th:if="${param.google_unconfigured}"
 				role="alert">Google sign-in is not configured yet. Set
 				GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.</p>
-			<p class="mute">Use your Google account to sign in or to create
-				your portfolio. No password to remember.</p>
+			<p class="mute">Use your Google account to sign in to your
+				existing portfolio. No password to remember.</p>
 			<p>
 				<a class="btn gbtn" th:href="@{/googlelogin}"> <svg
 						th:replace="~{fragments :: gicon}"></svg> Continue with Google
 				</a>
 			</p>
-			<p class="mute">New here? Signing in with Google creates your
-				account automatically.</p>
+			<p class="mute" th:if="${param.google_register_required}">Need an
+				account? <a th:href="@{/register}">Go to registration</a>.</p>
 		</div>
 	</main>
 </body>

@@ -20,10 +20,11 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-/** Runs the whole Google flow offline: a tiny local server plays the part of Google's token endpoint. */
+/** Runs the Google flow offline using a local token endpoint and token-verification endpoint. */
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
 class GoogleLoginTest {
   static volatile String claimsJson = "{}";
+  static volatile int tokenInfoStatus = 200;
   static HttpServer google;
   static {
     try {
@@ -35,6 +36,12 @@ class GoogleLoginTest {
         ex.sendResponseHeaders(200, body.length);
         ex.getResponseBody().write(body); ex.close();
       });
+      google.createContext("/tokeninfo", ex -> {
+        byte[] body = claimsJson.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().add("Content-Type", "application/json");
+        ex.sendResponseHeaders(tokenInfoStatus, body.length);
+        ex.getResponseBody().write(body); ex.close();
+      });
       google.start();
     } catch (Exception e) { throw new ExceptionInInitializerError(e); }
   }
@@ -42,18 +49,19 @@ class GoogleLoginTest {
     r.add("app.google.client-id", () -> "test-client");
     r.add("app.google.client-secret", () -> "test-secret");
     r.add("app.google.token-url", () -> "http://127.0.0.1:" + google.getAddress().getPort() + "/token");
+    r.add("app.google.token-info-url", () -> "http://127.0.0.1:" + google.getAddress().getPort() + "/tokeninfo");
     r.add("app.base-url", () -> "http://localhost:8080");
   }
 
   @Autowired MockMvc mvc; @Autowired UserRepo users; @Autowired PortfolioRepo portfolios; @Autowired PortfolioService ps;
   record Start(String state, String nonce) {}
 
-  @BeforeEach @AfterEach void clean() { portfolios.deleteAll(); users.deleteAll(); }
+  @BeforeEach @AfterEach void clean() { tokenInfoStatus = 200; portfolios.deleteAll(); users.deleteAll(); }
 
   static String b64(String s) { return Base64.getUrlEncoder().withoutPadding().encodeToString(s.getBytes(StandardCharsets.UTF_8)); }
   static String claims(String nonce, String email, boolean verified, String aud) {
     return "{\"iss\":\"https://accounts.google.com\",\"aud\":\"" + aud + "\",\"exp\":" + (System.currentTimeMillis() / 1000 + 3600)
-        + ",\"sub\":\"sub-123\",\"email\":\"" + email + "\",\"email_verified\":" + verified + ",\"name\":\"New User\",\"nonce\":\"" + nonce + "\"}";
+        + ",\"sub\":\"sub-123\",\"email\":\"" + email + "\",\"email_verified\":" + verified + ",\"nonce\":\"" + nonce + "\"}";
   }
   static String cookieValue(MvcResult r, String name) {
     for (String h : r.getResponse().getHeaders("Set-Cookie")) if (h.startsWith(name + "=")) return h.substring(name.length() + 1).split(";")[0];
@@ -83,24 +91,29 @@ class GoogleLoginTest {
     assertTrue(url.contains("state=" + state) && url.contains("nonce=" + nonce));
     assertTrue(r.getResponse().getHeaders("Set-Cookie").stream().allMatch(h -> h.contains("HttpOnly")));
   }
-  @Test void newGoogleUserGetsAccountPortfolioAndSession() throws Exception {
+  @Test void unknownGoogleUserIsAskedToRegisterWithoutCreatingAnAccount() throws Exception {
+    Start s = start(); claimsJson = claims(s.nonce(), "new.user@gmail.com", true, "test-client");
+    MvcResult r = callback(s, s.state());
+    assertRejected(r, "/login?google_register_required");
+    assertEquals(0, users.count()); assertEquals(0, portfolios.count());
+  }
+  @Test void existingAccountLogsInWithoutLinkingOrChangingItsData() throws Exception {
+    User old = new User(); old.name = "Old Name"; old.email = "new.user@gmail.com"; old.passwordHash = "x"; users.save(old);
+    var portfolio = ps.createFor(old); portfolio.title = "Existing Portfolio"; portfolios.save(portfolio);
     Start s = start(); claimsJson = claims(s.nonce(), "new.user@gmail.com", true, "test-client");
     MvcResult r = callback(s, s.state());
     assertEquals("/dashboard", r.getResponse().getRedirectedUrl());
     assertFalse(cookieValue(r, "token") == null || cookieValue(r, "token").isEmpty());
-    User u = users.findByEmailIgnoreCase("new.user@gmail.com").orElseThrow();
-    assertEquals("sub-123", u.googleSub); assertEquals(Role.USER, u.role); assertEquals("New User", u.name);
-    assertTrue(portfolios.findByOwnerId(u.id).isPresent());
+    User existing = users.findById(old.id).orElseThrow();
+    assertEquals(1, users.count()); assertEquals("Old Name", existing.name); assertNull(existing.googleSub);
+    assertEquals("Existing Portfolio", portfolios.findByOwnerId(old.id).orElseThrow().title);
+    mvc.perform(get("/dashboard").cookie(new Cookie("token", cookieValue(r, "token")))).andExpect(status().isOk());
   }
-  @Test void returningUserDoesNotCreateASecondAccount() throws Exception {
-    for (int i = 0; i < 2; i++) { Start s = start(); claimsJson = claims(s.nonce(), "new.user@gmail.com", true, "test-client"); assertEquals("/dashboard", callback(s, s.state()).getResponse().getRedirectedUrl()); }
-    assertEquals(1, users.count()); assertEquals(1, portfolios.count());
-  }
-  @Test void existingAccountWithSameEmailIsLinked() throws Exception {
-    User old = new User(); old.name = "Old Name"; old.email = "new.user@gmail.com"; old.passwordHash = "x"; users.save(old); ps.createFor(old);
+  @Test void emailAlreadyLinkedToAnotherGoogleAccountIsRejected() throws Exception {
+    User old = new User(); old.name = "Old Name"; old.email = "new.user@gmail.com"; old.passwordHash = "x"; old.googleSub = "different-sub"; users.save(old);
     Start s = start(); claimsJson = claims(s.nonce(), "new.user@gmail.com", true, "test-client");
-    assertEquals("/dashboard", callback(s, s.state()).getResponse().getRedirectedUrl());
-    assertEquals(1, users.count()); assertEquals("sub-123", users.findById(old.id).orElseThrow().googleSub);
+    assertRejected(callback(s, s.state()), "/login?google_error");
+    assertEquals(1, users.count()); assertEquals("different-sub", users.findById(old.id).orElseThrow().googleSub);
   }
   @Test void unverifiedEmailIsRejected() throws Exception {
     Start s = start(); claimsJson = claims(s.nonce(), "new.user@gmail.com", false, "test-client");
@@ -129,6 +142,16 @@ class GoogleLoginTest {
   }
   @Test void loginPageOffersGoogle() throws Exception {
     mvc.perform(get("/login")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("/googlelogin")));
+  }
+  @Test void loginPageExplainsRegistrationIsRequired() throws Exception {
+    mvc.perform(get("/login?google_register_required")).andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("No account found. Please register first.")))
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/register\"")));
+  }
+  @Test void googleRejectsIdTokenWhenGoogleVerificationFails() throws Exception {
+    Start s = start(); claimsJson = claims(s.nonce(), "new.user@gmail.com", true, "test-client"); tokenInfoStatus = 400;
+    assertRejected(callback(s, s.state()), "/login?google_error");
+    assertEquals(0, users.count());
   }
   @Test void landingButtonHasGoogleIcon() throws Exception {
     mvc.perform(get("/")).andExpect(status().isOk())
