@@ -18,7 +18,10 @@ public class TemplatesController {
     new String[]{"glass", "Dark Glassmorphism", "Purple gradient with strong glass blur."},
     new String[]{"creative", "Creative Designer", "Warm colours, serif headings, rounded cards."},
     new String[]{"corporate", "Corporate Professional", "Clean blue and grey, square corners."},
-    new String[]{"futuristic", "Futuristic Developer", "Dark purple and blue, particles, typing intro, stats, timeline and live GitHub repositories."});
+    new String[]{"futuristic", "Futuristic Developer", "Dark purple glow, animated particles, typing intro, stats and GitHub."},
+    new String[]{"editorial", "Editorial Portfolio", "Elegant magazine layout, warm paper tones, refined serif typography."},
+    new String[]{"developer", "Code Studio", "Dark developer workspace, terminal-inspired accents and crisp project cards."},
+    new String[]{"elegant", "Elegant Professional", "Premium ivory and emerald palette with spacious, polished sections."});
   private final PortfolioRepo portfolios;
   public TemplatesController(PortfolioRepo p) { portfolios = p; }
   private Portfolio mine(User me) { return portfolios.findByOwnerId(me.id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)); }

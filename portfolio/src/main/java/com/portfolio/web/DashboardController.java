@@ -16,7 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /** Every handler resolves data from the authenticated user's id (taken from the JWT). No owner id from the client is ever trusted. */
 @Controller @RequestMapping("/dashboard")
 public class DashboardController {
-  public static final List<String> TEMPLATES = List.of("modern", "minimal", "macos", "glass", "creative", "corporate", "futuristic");
+  public static final List<String> TEMPLATES = List.of("modern", "minimal", "macos", "glass", "creative", "corporate", "futuristic", "editorial", "developer", "elegant");
   private final PortfolioRepo portfolios; private final SectionRepo sections; private final UserRepo users; private final PasswordEncoder enc; private final AiService ai; private final PublicContentService content;
   public DashboardController(PortfolioRepo p, SectionRepo s, UserRepo u, PasswordEncoder e, AiService a, PublicContentService c) { portfolios = p; sections = s; users = u; enc = e; ai = a; content = c; }
   private Portfolio mine(User me) { return portfolios.findByOwnerId(me.id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)); }
