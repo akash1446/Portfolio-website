@@ -2,36 +2,47 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Templates')}"></head>
 <body>
-	<main class="window wide">
-		<div th:replace="~{fragments :: bar('Templates')}"></div>
-		<div class="pad">
-			<p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p>
-			<h2>Choose a template</h2>
-			<p class="mute">
-				Your portfolio currently uses <b th:text="${current}"></b>.
-			</p>
-			<div class="tplgrid">
-				<div th:each="t : ${list}" th:class="'tpl t-' + ${t[0]}">
-					<h3 th:text="${t[1]}">Name</h3>
-					<p th:text="${t[2]}"></p>
-					<div class="mini">
-						<b>Your Name</b>
-						<p class="mute" style="margin: 0">Full-stack developer</p>
-					</div>
-					<form th:action="@{/templates/select}" method="post">
-						<input type="hidden" name="template" th:value="${t[0]}">
-						<button class="btn sm" type="submit"
-							th:disabled="${t[0] == current}"
-							th:text="${t[0] == current} ? 'In use' : 'Use this template'">Use</button>
-					</form>
-				</div>
-			</div>
-			<p style="margin-top: 18px">
-				<a class="btn ghost" th:href="@{/dashboard/preview}">Preview my
-					portfolio</a> <a class="btn ghost" th:href="@{/dashboard}">Back to
-					dashboard</a>
-			</p>
-		</div>
-	</main>
+    <main class="window wide">
+        <div th:replace="~{fragments :: bar('Choose your portfolio style')}"></div>
+        <div class="pad">
+            <p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p>
+            <div class="tpl-intro">
+                <span class="eyebrow">Make it yours</span>
+                <h1>Find your <em>style.</em></h1>
+                <p class="mute">Choose a design that fits your work. Your profile, projects, skills, education and contact details stay exactly the same when you switch.</p>
+                <p class="mute">Currently selected: <b th:text="${#strings.capitalize(current)}"></b></p>
+            </div>
+            <div class="tplgrid">
+                <article th:each="t : ${list}" th:class="'tpl t-' + ${t[0]}">
+                    <div class="tpl-preview" th:classappend="' preview-' + ${t[0]}">
+                        <div class="tpl-preview-top"><i></i><i></i><i></i><span>YOUR PORTFOLIO</span></div>
+                        <div class="tpl-preview-content">
+                            <div class="tpl-preview-kicker">HELLO, I'M</div>
+                            <div class="tpl-preview-name">Your Name<span>.</span></div>
+                            <div class="tpl-preview-line"></div>
+                            <div class="tpl-preview-copy"></div>
+                            <div class="tpl-preview-cards"><i></i><i></i><i></i></div>
+                        </div>
+                    </div>
+                    <div class="tpl-info">
+                        <div class="tpl-heading">
+                            <h3 th:text="${t[1]}">Template name</h3>
+                            <span class="badge" th:if="${t[0] == current}">Selected</span>
+                        </div>
+                        <p th:text="${t[2]}"></p>
+                        <form th:action="@{/templates/select}" method="post">
+                            <input type="hidden" name="template" th:value="${t[0]}">
+                            <button class="btn sm" type="submit" th:disabled="${t[0] == current}"
+                                th:text="${t[0] == current} ? 'Currently using' : 'Choose template'">Choose template</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+            <p class="row" style="margin-top:24px">
+                <a class="btn ghost" th:href="@{/dashboard/preview}">Preview my portfolio</a>
+                <a class="btn ghost" th:href="@{/dashboard}">Back to dashboard</a>
+            </p>
+        </div>
+    </main>
 </body>
 </html>
