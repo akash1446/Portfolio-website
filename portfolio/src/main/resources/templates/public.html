@@ -14,6 +14,38 @@
 		<div class="pad">
 			<p class="flash" th:if="${msg}" th:text="${msg}" role="status"></p>
 			<p class="flash err" th:if="${error}" th:text="${error}" role="alert"></p>
+			<th:block th:if="${#strings.startsWith(p.template, 'food-')}">
+				<div class="food-template-hero" th:if="${p.template == 'food-bistro'}">
+					<img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&amp;fit=crop&amp;w=1800&amp;q=80" alt="Restaurant signature dishes" fetchpriority="high">
+					<div class="food-template-hero-copy"><span class="food-eyebrow">Bistro · Restaurant</span><h2>Good food. Great moments.</h2><p>Discover the craft, flavour and story behind the table.</p></div>
+				</div>
+				<div class="food-template-hero" th:if="${p.template == 'food-cafe'}">
+					<img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&amp;fit=crop&amp;w=1800&amp;q=80" alt="Freshly brewed coffee in a café" fetchpriority="high">
+					<div class="food-template-hero-copy"><span class="food-eyebrow">Coffee · Bakery · Café</span><h2>A little pause, beautifully brewed.</h2><p>Made with care. Served with warmth.</p></div>
+				</div>
+				<div class="food-template-hero" th:if="${p.template == 'food-chef'}">
+					<img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&amp;fit=crop&amp;w=1800&amp;q=80" alt="Chef at work in a professional kitchen" fetchpriority="high">
+					<div class="food-template-hero-copy"><span class="food-eyebrow">Chef · Culinary Artist</span><h2>Passion plated with purpose.</h2><p>A portfolio of technique, creativity and flavour.</p></div>
+				</div>
+				<div class="food-template-hero" th:if="${p.template == 'food-portfolio'}">
+					<img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=1800&amp;q=80" alt="Colorful fresh food photography" fetchpriority="high">
+					<div class="food-template-hero-copy"><span class="food-eyebrow">Food · Stories · Creativity</span><h2>Every plate tells a story.</h2><p>A visual collection of flavour, culture and inspiration.</p></div>
+				</div>
+				<div class="food-template-gallery" aria-label="Food photography gallery">
+					<img th:if="${p.template == 'food-bistro'}" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Fresh restaurant salad" loading="lazy">
+					<img th:if="${p.template == 'food-bistro'}" src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Grilled restaurant dish" loading="lazy">
+					<img th:if="${p.template == 'food-bistro'}" src="https://images.unsplash.com/photo-1515003197210-e0cd7184f8b5?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Restaurant plated meal" loading="lazy">
+					<img th:if="${p.template == 'food-cafe'}" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Coffee cup" loading="lazy">
+					<img th:if="${p.template == 'food-cafe'}" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Fresh bakery bread" loading="lazy">
+					<img th:if="${p.template == 'food-cafe'}" src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Café pastry" loading="lazy">
+					<img th:if="${p.template == 'food-chef'}" src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Professional kitchen" loading="lazy">
+					<img th:if="${p.template == 'food-chef'}" src="https://images.unsplash.com/photo-1515003197210-e0cd7184f8b5?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Chef's plated dish" loading="lazy">
+					<img th:if="${p.template == 'food-chef'}" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Fresh ingredients" loading="lazy">
+					<img th:if="${p.template == 'food-portfolio'}" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Colorful fresh salad" loading="lazy">
+					<img th:if="${p.template == 'food-portfolio'}" src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Food photography" loading="lazy">
+					<img th:if="${p.template == 'food-portfolio'}" src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Healthy food bowl" loading="lazy">
+				</div>
+			</th:block>
 			<div class="row" style="gap: 22px">
 				<img class="avatar" th:if="${p.photoUrl}" th:src="${p.photoUrl}"
 					alt="" referrerpolicy="no-referrer">
