@@ -22,9 +22,10 @@ public class TemplatesController {
     new String[]{"editorial", "Editorial Portfolio", "Elegant magazine layout, warm paper tones, refined serif typography."},
     new String[]{"developer", "Code Studio", "Dark developer workspace, terminal-inspired accents and crisp project cards."},
     new String[]{"elegant", "Elegant Professional", "Premium ivory and emerald palette with spacious, polished sections."},
-    new String[]{"food-bistro", "Bistro & Restaurant", "Warm terracotta, artisan food styling and an inviting restaurant look."},
-    new String[]{"food-cafe", "Modern Café", "Fresh cream, espresso and sage colours for cafés, bakeries and food brands."},
-    new String[]{"food-chef", "Chef & Culinary", "Premium charcoal and gold presentation for chefs, caterers and culinary creators."});
+    new String[]{"food-bistro", "Bistro & Restaurant", "Warm terracotta, artisan food photography and an inviting restaurant look."},
+    new String[]{"food-cafe", "Modern Café", "Fresh cream, espresso and sage colours with café and bakery photography."},
+    new String[]{"food-chef", "Chef & Culinary", "Premium charcoal and gold presentation with chef and plated-dish photography."},
+    new String[]{"food-portfolio", "Food Portfolio", "A vibrant editorial food showcase for food creators, reviewers and culinary brands."});
   private final PortfolioRepo portfolios;
   public TemplatesController(PortfolioRepo p) { portfolios = p; }
   private Portfolio mine(User me) { return portfolios.findByOwnerId(me.id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)); }
