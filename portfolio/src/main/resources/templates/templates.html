@@ -15,14 +15,23 @@
             <div class="tplgrid">
                 <article th:each="t : ${list}" th:class="'tpl t-' + ${t[0]}">
                     <div class="tpl-preview" th:classappend="' preview-' + ${t[0]}">
-                        <div class="tpl-preview-top"><i></i><i></i><i></i><span>YOUR PORTFOLIO</span></div>
-                        <div class="tpl-preview-content">
-                            <div class="tpl-preview-kicker">HELLO, I'M</div>
-                            <div class="tpl-preview-name">Your Name<span>.</span></div>
-                            <div class="tpl-preview-line"></div>
-                            <div class="tpl-preview-copy"></div>
-                            <div class="tpl-preview-cards"><i></i><i></i><i></i></div>
-                        </div>
+                        <th:block th:if="${#strings.startsWith(t[0], 'food-')}">
+                            <img th:if="${t[0] == 'food-bistro'}" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Restaurant grilled food" loading="lazy">
+                            <img th:if="${t[0] == 'food-cafe'}" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Coffee and café table" loading="lazy">
+                            <img th:if="${t[0] == 'food-chef'}" src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Chef preparing food" loading="lazy">
+                            <img th:if="${t[0] == 'food-portfolio'}" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Fresh colorful food" loading="lazy">
+                            <span class="food-preview-label" th:text="${t[1]}">Food theme</span>
+                        </th:block>
+                        <th:block th:unless="${#strings.startsWith(t[0], 'food-')}">
+                            <div class="tpl-preview-top"><i></i><i></i><i></i><span>YOUR PORTFOLIO</span></div>
+                            <div class="tpl-preview-content">
+                                <div class="tpl-preview-kicker">HELLO, I'M</div>
+                                <div class="tpl-preview-name">Your Name<span>.</span></div>
+                                <div class="tpl-preview-line"></div>
+                                <div class="tpl-preview-copy"></div>
+                                <div class="tpl-preview-cards"><i></i><i></i><i></i></div>
+                            </div>
+                        </th:block>
                     </div>
                     <div class="tpl-info">
                         <div class="tpl-heading">
