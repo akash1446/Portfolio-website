@@ -12,8 +12,22 @@
                 <p class="mute">Choose a design that fits your work. Your profile, projects, skills, education and contact details stay exactly the same when you switch.</p>
                 <p class="mute">Currently selected: <b th:text="${#strings.capitalize(current)}"></b></p>
             </div>
-            <div class="tplgrid">
-                <article th:each="t : ${list}" th:class="'tpl t-' + ${t[0]}">
+            <section class="template-tools" aria-label="Find a template">
+                <label class="template-search">
+                    <span class="sr-only">Search templates</span>
+                    <input id="templateSearch" type="search" placeholder="Search templates by name or style..." autocomplete="off">
+                </label>
+                <div class="template-filters" role="group" aria-label="Filter templates">
+                    <button class="template-filter is-active" type="button" data-filter="all" aria-pressed="true">All styles</button>
+                    <button class="template-filter" type="button" data-filter="developer" aria-pressed="false">Developer</button>
+                    <button class="template-filter" type="button" data-filter="professional" aria-pressed="false">Professional</button>
+                    <button class="template-filter" type="button" data-filter="creative" aria-pressed="false">Creative</button>
+                    <button class="template-filter" type="button" data-filter="food" aria-pressed="false">Food & Café</button>
+                </div>
+                <p class="template-result-count mute" id="templateResultCount" aria-live="polite">17 templates</p>
+            </section>
+            <div class="tplgrid" id="templateGrid">
+                <article th:each="t : ${list}" th:class="'tpl t-' + ${t[0]}" th:attr="data-template=${t[0]}">
                     <div class="tpl-preview" th:classappend="' preview-' + ${t[0]}">
                         <th:block th:if="${#strings.startsWith(t[0], 'food-')}">
                             <img th:if="${t[0] == 'food-bistro'}" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Restaurant grilled food" loading="lazy">
@@ -47,11 +61,13 @@
                     </div>
                 </article>
             </div>
+            <p class="template-empty" id="templateEmpty" hidden>No templates match your search. Try another keyword or select All styles.</p>
             <p class="row" style="margin-top:24px">
                 <a class="btn ghost" th:href="@{/dashboard/preview}">Preview my portfolio</a>
                 <a class="btn ghost" th:href="@{/dashboard}">Back to dashboard</a>
             </p>
         </div>
     </main>
+    <script th:src="@{/js/templates.js}" defer></script>
 </body>
 </html>

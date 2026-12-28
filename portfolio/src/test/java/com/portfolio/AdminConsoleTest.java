@@ -123,6 +123,17 @@ class AdminConsoleTest {
       mvc.perform(get("/portfolio/" + pa.slug)).andExpect(status().isOk()).andExpect(content().string(containsString("BIET"))).andExpect(content().string(containsString("/portfolio/" + pa.slug + "/resume")));
     }
   }
+  @Test void templateGalleryListsAndSavesEverySupportedTheme() throws Exception {
+    mvc.perform(get("/templates").cookie(c(a))).andExpect(status().isOk())
+        .andExpect(content().string(containsString("templateSearch")))
+        .andExpect(content().string(containsString("Photography Studio")))
+        .andExpect(content().string(containsString("Student &amp; Graduate")));
+    for (String tpl : new String[]{"modern", "minimal", "macos", "glass", "creative", "corporate", "futuristic", "editorial", "developer", "elegant", "tech-startup", "photography", "student", "food-bistro", "food-cafe", "food-chef", "food-portfolio"}) {
+      mvc.perform(post("/templates/select").cookie(c(a)).with(csrf()).param("template", tpl))
+          .andExpect(status().is3xxRedirection());
+      assertEquals(tpl, portfolios.findByOwnerId(a.id).orElseThrow().template);
+    }
+  }
   @Test void settingsCanBeSavedAndSlugClashIsReported() throws Exception {
     String body = "{\"accountName\":\"Alice A\",\"title\":\"Alice\",\"slug\":\"" + pa.slug + "\",\"headline\":\"Dev\",\"summary\":\"Hi\",\"photoUrl\":\"\",\"resumeUrl\":\"\",\"contactEmail\":\"\",\"linkedinUrl\":\"\",\"githubUrl\":\"https://github.com/akash1446\",\"template\":\"futuristic\",\"published\":true}";
     mvc.perform(put("/api/admin/settings").cookie(c(a)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk()).andExpect(jsonPath("$.published").value(true));
