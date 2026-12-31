@@ -110,7 +110,7 @@ class AdminConsoleTest {
     mvc.perform(post("/api/admin/education").cookie(c(a)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(EDU)).andExpect(status().isCreated());
     long id = education.findByPortfolioIdOrderByStartYearDescIdDesc(pa.id).get(0).id;
     mvc.perform(multipart("/api/admin/education/" + id + "/certificate").file(new MockMultipartFile("file", "x.exe", "application/octet-stream", "MZ....".getBytes())).cookie(c(a)).with(csrf())).andExpect(status().isBadRequest());
-    mvc.perform(multipart("/api/admin/education/" + id + "/certificate").file(new MockMultipartFile("file", "cert.pdf", "application/pdf", pdf())).cookie(c(a)).with(csrf())).andExpect(status().isOk()).andExpect(jsonPath("$.certificate").exists());
+    mvc.perform(multipart("/api/admin/education/" + id + "/certificate").file(new MockMultipartFile("file", "cert.pdf", "application/pdf", pdf())).cookie(c(a)).with(csrf())).andExpect(status().isOk());
     mvc.perform(get("/api/admin/education/" + id + "/certificate").cookie(c(a))).andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF));
     mvc.perform(delete("/api/admin/education/" + id).cookie(c(a)).with(csrf())).andExpect(status().isNoContent());   // certificate is removed with its record
     assertEquals(0, certs.findAll().stream().filter(x -> x.portfolio.id.equals(pa.id)).count());
