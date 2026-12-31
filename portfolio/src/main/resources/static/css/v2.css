@@ -100,3 +100,139 @@ th { text-align: left; }
   .btn, .side a, .pub .edu-cards article { transition: none; }
   .btn:hover:not(:disabled), .side a:hover, .pub .edu-cards article:hover { transform: none; }
 }
+
+
+/* Colorful landing page refresh: presentation-only, existing links and content preserved. */
+.landing-color {
+  --ink: #21163d;
+  --mute: #665b7d;
+  --accent: #6d42e8;
+  --line: rgba(83, 58, 135, .16);
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(255, 132, 166, .26), transparent 34%),
+    radial-gradient(ellipse at 88% 22%, rgba(99, 190, 255, .25), transparent 35%),
+    radial-gradient(ellipse at 55% 92%, rgba(180, 144, 255, .22), transparent 38%),
+    linear-gradient(135deg, #fff8f4 0%, #f5f1ff 48%, #eef8ff 100%);
+  color: var(--ink);
+}
+.landing-color .titlebar {
+  background: rgba(255,255,255,.72);
+  border-bottom-color: rgba(109,66,232,.14);
+  backdrop-filter: blur(18px);
+}
+.landing-color .wtitle { color: #58447e; }
+.landing-color .hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(64px, 9vw, 118px);
+  padding-bottom: clamp(42px, 6vw, 76px);
+}
+.landing-color .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(420px, 48vw);
+  aspect-ratio: 1;
+  right: 7%;
+  top: 16%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255,126,164,.15), rgba(112,120,255,.14), rgba(78,199,221,.14));
+  filter: blur(3px);
+  pointer-events: none;
+}
+.landing-color .eyebrow {
+  color: #6841d8;
+  background: rgba(111,75,225,.10);
+  border: 1px solid rgba(111,75,225,.16);
+  border-radius: 999px;
+  padding: 8px 14px;
+  letter-spacing: .14em;
+}
+.landing-color .hero h1 {
+  color: #21163d;
+  max-width: 1080px;
+  text-wrap: balance;
+}
+.landing-color .hero h1 em {
+  background: linear-gradient(100deg, #7047e8 5%, #d34e9a 52%, #ed8255 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.landing-color .hero .lead { color: #665b7d; }
+.landing-color .hero .lead b { color: #4f35b7; }
+.landing-color .btn.gbtn {
+  border: 1px solid rgba(95,74,143,.18);
+  border-radius: 13px;
+  box-shadow: 0 8px 22px rgba(72,52,122,.09);
+}
+.landing-color .btn.ghost {
+  color: #fff;
+  border: 0;
+  background: linear-gradient(110deg, #7047e8, #a34fce);
+  box-shadow: 0 10px 24px rgba(112,71,232,.22);
+}
+.landing-color .btn.ghost:hover {
+  background: linear-gradient(110deg, #5f37d2, #923fc0);
+}
+.landing-color .features { gap: 20px; }
+.landing-color .feature {
+  position: relative;
+  overflow: hidden;
+  min-height: 145px;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 14px 34px rgba(67,49,111,.07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.landing-color .feature::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  right: -28px;
+  bottom: -38px;
+  background: rgba(255,255,255,.42);
+}
+.landing-color .feature:nth-child(1) {
+  background: linear-gradient(135deg, #fff0f2, #ffe1e8);
+  border-color: #f5cbd8;
+}
+.landing-color .feature:nth-child(1) h3 { color: #a73565; }
+.landing-color .feature:nth-child(2) {
+  background: linear-gradient(135deg, #f0edff, #e4ddff);
+  border-color: #d5cafa;
+}
+.landing-color .feature:nth-child(2) h3 { color: #6240bb; }
+.landing-color .feature:nth-child(3) {
+  background: linear-gradient(135deg, #eaf8ff, #d9f1ff);
+  border-color: #c4e6f6;
+}
+.landing-color .feature:nth-child(3) h3 { color: #24799f; }
+.landing-color .feature p { color: #5f5870; }
+.landing-color .feature:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 38px rgba(67,49,111,.12);
+}
+.landing-color .steps { gap: 20px; }
+.landing-color .steps > div {
+  border-top: 3px solid #8a65e8;
+  padding: 16px 18px 18px;
+  border-radius: 0 0 14px 14px;
+  background: rgba(255,255,255,.62);
+  box-shadow: 0 8px 24px rgba(67,49,111,.05);
+}
+.landing-color .steps > div:nth-child(2) { border-top-color: #e36c9d; }
+.landing-color .steps > div:nth-child(3) { border-top-color: #43a9c7; }
+.landing-color .steps div::before { color: #7047e8; }
+.landing-color .steps > div:nth-child(2)::before { color: #c64e82; }
+.landing-color .steps > div:nth-child(3)::before { color: #2585a5; }
+@media (max-width: 760px) {
+  .landing-color .hero::before { right: -12%; top: 10%; opacity: .65; }
+  .landing-color .feature { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-color .feature { transition: none; }
+  .landing-color .feature:hover { transform: none; }
+}
