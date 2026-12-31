@@ -1,7 +1,6 @@
 /* Folio V2 progressive visual layer.
    Additive-only styles: existing template classes and server-rendered data stay unchanged. */
 :root {
-  color-scheme: light dark;
   --v2-focus: color-mix(in srgb, var(--accent) 72%, white);
 }
 html { scroll-padding-top: 24px; }
