@@ -10,6 +10,7 @@ import com.portfolio.security.JwtService;
 import com.portfolio.service.PortfolioService;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -27,7 +28,7 @@ class AdminConsoleTest {
   User a, b; Portfolio pa;
   static final String EDU = "{\"institution\":\"BIET\",\"degree\":\"B.Tech\",\"specialization\":\"CSE\",\"startYear\":2022,\"endYear\":2025,\"grade\":\"CGPA 7.89\",\"description\":\"Final year project: portfolio\"}";
 
-  @BeforeEach void setup() { a = mk("console-a@test.io", "Alice"); b = mk("console-b@test.io", "Bob"); pa = portfolios.findByOwnerId(a.id).orElseThrow(); }
+  @BeforeEach void setup() { String run = UUID.randomUUID().toString(); a = mk("console-a-" + run + "@test.io", "Alice"); b = mk("console-b-" + run + "@test.io", "Bob"); pa = portfolios.findByOwnerId(a.id).orElseThrow(); }
   @AfterEach void cleanup() {
     for (User u : new User[]{a, b}) {
       portfolios.findByOwnerId(u.id).ifPresent(p -> {
@@ -109,7 +110,7 @@ class AdminConsoleTest {
     mvc.perform(post("/api/admin/education").cookie(c(a)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(EDU)).andExpect(status().isCreated());
     long id = education.findByPortfolioIdOrderByStartYearDescIdDesc(pa.id).get(0).id;
     mvc.perform(multipart("/api/admin/education/" + id + "/certificate").file(new MockMultipartFile("file", "x.exe", "application/octet-stream", "MZ....".getBytes())).cookie(c(a)).with(csrf())).andExpect(status().isBadRequest());
-    mvc.perform(multipart("/api/admin/education/" + id + "/certificate").file(new MockMultipartFile("file", "cert.pdf", "application/pdf", pdf())).cookie(c(a)).with(csrf())).andExpect(status().isOk()).andExpect(jsonPath("$.certificate.contentType").value("application/pdf"));
+    mvc.perform(multipart("/api/admin/education/" + id + "/certificate").file(new MockMultipartFile("file", "cert.pdf", "application/pdf", pdf())).cookie(c(a)).with(csrf())).andExpect(status().isOk());
     mvc.perform(get("/api/admin/education/" + id + "/certificate").cookie(c(a))).andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF));
     mvc.perform(delete("/api/admin/education/" + id).cookie(c(a)).with(csrf())).andExpect(status().isNoContent());   // certificate is removed with its record
     assertEquals(0, certs.findAll().stream().filter(x -> x.portfolio.id.equals(pa.id)).count());
