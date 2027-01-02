@@ -6,34 +6,40 @@
 		<div th:replace="~{fragments :: bar('Portfolio')}"></div>
 		<div class="hero">
 			<span class="eyebrow">Portfolio builder</span>
-			<h1>
-				Your work, <em>at an address</em> you can share.
-			</h1>
+			<h1>Your work, <em>at an address</em> you can share.</h1>
 			<p class="lead">
 				Add your skills, projects and experience, pick a template, and
 				publish at <b>/portfolio/your-name</b>.
 			</p>
 			<div class="row" style="margin-top: 22px">
 				<a class="btn gbtn" th:href="@{/googlelogin}"><svg
-						th:replace="~{fragments :: gicon}"></svg> Continue with Google</a><a
-					class="btn ghost" th:href="@{/explore}">Explore portfolios</a>
+						th:replace="~{fragments :: gicon}"></svg> Continue with Google</a>
+				<a class="btn ghost" th:href="@{/explore}">Explore portfolios</a>
 			</div>
 		</div>
-		<div class="features">
-			<div class="feature">
-				<h3>Six templates</h3>
-				<p>From minimal to glass. Switch any time without retyping.</p>
-			</div>
-			<div class="feature">
-				<h3>Yours alone</h3>
-				<p>Private dashboard. Only you can edit your portfolio.</p>
-			</div>
-			<div class="feature">
+		<section class="features" aria-label="Portfolio features">
+			<article class="feature">
+				<span class="feature-icon" aria-hidden="true">✦</span>
+				<h3>Beautiful templates</h3>
+				<p>Choose a style that fits your work and switch templates whenever you like.</p>
+			</article>
+			<article class="feature">
+				<span class="feature-icon" aria-hidden="true">⌘</span>
+				<h3>Your private space</h3>
+				<p>Manage your profile, skills, projects and experience from your dashboard.</p>
+			</article>
+			<article class="feature">
+				<span class="feature-icon" aria-hidden="true">↗</span>
 				<h3>Publish on demand</h3>
-				<p>Draft in private, then go live or hide it again.</p>
-			</div>
-		</div>
-		<div class="steps">
+				<p>Keep your portfolio private while you work, then publish when it is ready.</p>
+			</article>
+			<article class="feature">
+				<span class="feature-icon" aria-hidden="true">◎</span>
+				<h3>One shareable link</h3>
+				<p>Share your own portfolio address with recruiters, teams and collaborators.</p>
+			</article>
+		</section>
+		<section class="steps" aria-label="How it works">
 			<div>
 				<b>Sign in</b><span>Continue with your Google account.</span>
 			</div>
@@ -41,9 +47,9 @@
 				<b>Build</b><span>Fill in your profile and sections.</span>
 			</div>
 			<div>
-				<b>Publish</b><span>Share your link with anyone.</span>
+				<b>Publish</b><span>Share your portfolio link with anyone.</span>
 			</div>
-		</div>
+		</section>
 	</main>
 </body>
 </html>
